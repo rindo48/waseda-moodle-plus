@@ -1,13 +1,18 @@
 // バックグラウンド（Service Worker）。各画面からのメッセージを受けて、Moodle との通信などを行う。
 // lib/defaults.js は globalThis.WMP を作るので、bg/* より先に読み込む必要がある。
 import "./lib/defaults.js";
+// 言語（WMP.t）。bg/* が WMP.getSettings を取り出す前に、言語を決める処理を足しておく
+import "./lib/i18n.js";
+import "./lib/i18n-en.js";
 import "./lib/syllabus-info.js";
 import { clearCaches, getCalendarMonth, getCourses, getSessionKey, getTimeline, setSessionKeyCache, touchSession } from "./bg/moodle.js";
 import { loginToMoodle, fetchSessionKeyFromPage, getLoginInfo } from "./bg/login.js";
+import { getLoginInfoSummary, migratePlainPassword, saveLoginInfo } from "./bg/credentials.js";
 import { collectSyllabusInformation, getCollectProgress } from "./bg/syllabus.js";
 import { applyDarkModeToOpenTabs, syncFeatures } from "./bg/features.js";
 import { BADGE_ALARM, handleNotificationClick, updateBadge } from "./bg/badge.js";
 import { createLauncherMenus, handleLauncherClick, prepareLaunch } from "./bg/launcher.js";
+import { UPDATE_ALARM, checkForUpdate } from "./bg/update-check.js";
 
 const { onSettingsChanged, LOGIN_INFO_KEY, MOODLE_ORIGIN } = globalThis.WMP;
 
@@ -22,7 +27,7 @@ const handlers = {
     openOptions: () => chrome.runtime.openOptionsPage(),
     /** MyWaseda などを、ログインを済ませるページ経由で開く */
     openLauncher: ({ target }) => {
-        if (!LAUNCH_TARGETS.includes(target)) throw new Error("開けないページです");
+        if (!LAUNCH_TARGETS.includes(target)) throw new Error(globalThis.WMP.t("開けないページです"));
         return chrome.tabs.create({ url: chrome.runtime.getURL(`pages/launcher.html?target=${target}`) });
     },
     setSessionKey: async ({ sessionKey }) => {
@@ -55,11 +60,18 @@ const handlers = {
         return key ? "ok" : "failed";
     },
     getLoginStatus: async () => {
-        const { [LOGIN_INFO_KEY]: info } = await chrome.storage.local.get(LOGIN_INFO_KEY);
+        const { hasPassword } = await getLoginInfoSummary();
         const key = await fetchSessionKeyFromPage().catch(() => null);
         if (key) await setSessionKeyCache(key);
-        return { hasLoginInfo: Boolean(info?.userId && info?.password), loggedIn: Boolean(key) };
+        return { hasLoginInfo: hasPassword, loggedIn: Boolean(key) };
     },
+    /** 設定画面・Microsoft のサインイン画面用: ログイン情報を暗号化して保存し、自動ログインを有効にする */
+    saveLoginInfo: async ({ userId, password }) => {
+        await saveLoginInfo({ userId, password });
+        await globalThis.WMP.setSettings({ autoLoginEnabled: true });
+    },
+    /** 設定画面用: 保存した ID と、パスワードが保存済みかどうか（パスワードそのものは返さない） */
+    getLoginInfoSummary: () => getLoginInfoSummary(),
     collectSyllabus: (p) => {
         // 時間がかかるので待たずに返し、進捗は getCollectProgress で確認してもらう
         collectSyllabusInformation(p ?? {}).catch((e) => console.error(e));
@@ -100,6 +112,13 @@ chrome.webRequest.onBeforeRedirect.addListener(
 chrome.alarms.get(BADGE_ALARM).then((alarm) => {
     if (!alarm) chrome.alarms.create(BADGE_ALARM, { periodInMinutes: 30 });
 });
+// 新しいバージョンの確認は1日1回（最初は起動の1分後）
+chrome.alarms.get(UPDATE_ALARM).then((alarm) => {
+    if (!alarm) chrome.alarms.create(UPDATE_ALARM, { delayInMinutes: 1, periodInMinutes: 24 * 60 });
+});
+
+// 以前の版で暗号化せずに保存したパスワードを、暗号化した形に置き換える
+migratePlainPassword().catch((e) => console.error("migratePlainPassword failed", e));
 
 chrome.runtime.onInstalled.addListener(async (details) => {
     await createLauncherMenus();
@@ -120,19 +139,30 @@ chrome.notifications.onClicked.addListener(handleNotificationClick);
 
 chrome.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === BADGE_ALARM) updateBadge({ force: true });
+    if (alarm.name === UPDATE_ALARM) globalThis.WMP.getSettings().then(checkForUpdate);
 });
 
 const BADGE_KEYS = [
     "timelineEnabled", "badgeEnabled", "badgeDeadlineRangeDays", "timelineHiddenEventIds",
-    "timelineHiddenCourses", "timelineHiddenModuleNames", "timelineForwardDays",
+    "timelineHiddenCourses", "timelineHiddenModuleNames", "timelineForwardDays", "timelineHideExpectCompletion",
 ];
 
 onSettingsChanged((_settings, changedKeys) => {
     syncFeatures();
     if (changedKeys.includes("darkMode") || changedKeys.includes("darkModeMethod")) applyDarkModeToOpenTabs();
     if (changedKeys.some((k) => BADGE_KEYS.includes(k))) updateBadge();
+    if (changedKeys.includes("updateCheckEnabled")) checkForUpdate(_settings);
+    if (changedKeys.includes("language")) relabel();
 });
+
+/** 言語が変わったら、右クリックメニューとアイコンの説明を作り直す */
+function relabel() {
+    createLauncherMenus();
+    updateBadge();
+}
 
 chrome.storage.onChanged.addListener((changes, area) => {
     if (area === "local" && changes[LOGIN_INFO_KEY]) syncFeatures();
+    // Moodle の言語設定を変えたとき（content が lib/i18n.js で覚える）
+    if (area === "local" && changes.moodleLang) relabel();
 });

@@ -9,7 +9,7 @@ const SESSION_KEY_TTL = 2 * 60 * 60 * 1000;
 
 export class NotLoggedInError extends Error {
     constructor() {
-        super("Waseda Moodle にログインしていません");
+        super(globalThis.WMP.t("Waseda Moodle にログインしていません"));
         this.name = "NotLoggedInError";
     }
 }
@@ -74,10 +74,10 @@ export async function callMoodleAPI(methodname, args, { retried = false } = {}) 
             body: JSON.stringify([{ index: 0, methodname, args }]),
         }
     );
-    if (!response.ok) throw new Error(`Moodle API エラー: ${response.status}`);
+    if (!response.ok) throw new Error(globalThis.WMP.t("Moodle API エラー: {status}", { status: response.status }));
     const json = await response.json();
 
-    if (!Array.isArray(json)) throw new Error(json?.error ?? "Moodle API から不正な応答がありました");
+    if (!Array.isArray(json)) throw new Error(json?.error ?? globalThis.WMP.t("Moodle API から不正な応答がありました"));
     const [result] = json;
     if (result.error) {
         const code = result.exception?.errorcode;
@@ -86,7 +86,7 @@ export async function callMoodleAPI(methodname, args, { retried = false } = {}) 
             return callMoodleAPI(methodname, args, { retried: true });
         }
         if (code === "servicerequireslogin") throw new NotLoggedInError();
-        throw new Error(result.exception?.message ?? "Moodle API エラー");
+        throw new Error(result.exception?.message ?? globalThis.WMP.t("Moodle API エラー"));
     }
     return result.data;
 }
@@ -158,7 +158,40 @@ async function fetchActionEvents(timesortfrom) {
         events.push(...data.events);
         if (data.events.length < LIMIT) break;
     }
-    return events.map(slimEvent);
+    return dropCompleted(events.map(slimEvent));
+}
+
+/**
+ * アンケート・フィードバック・投票は、回答した後も「閲覧」の操作つきで締切に残り続けることがあるので、
+ * 活動完了が「完了」になっているものは外す。
+ * 課題・小テストは対象にしない（「見たら完了」の設定だと、提出前に消えてしまうため。提出すれば Moodle が外す）。
+ * 完了状態は、コースのページと同じ core_courseformat_get_state で科目ごとに読む。読めなければそのまま残す。
+ */
+const COMPLETION_MODULES = ["questionnaire", "feedback", "choice"];
+
+async function dropCompleted(events) {
+    const cmidOf = (e) => {
+        try {
+            return new URL(e.url).searchParams.get("id");
+        } catch {
+            return null;
+        }
+    };
+    const targets = events.filter((e) => COMPLETION_MODULES.includes(e.modulename) && e.course?.id && cmidOf(e));
+    if (targets.length === 0) return events;
+    const done = new Set();
+    for (const courseid of new Set(targets.map((e) => e.course.id))) {
+        try {
+            const state = JSON.parse(await callMoodleAPI("core_courseformat_get_state", { courseid }));
+            for (const cm of state.cm ?? []) {
+                // completionstate: 1 = 完了, 2 = 合格, 3 = 不合格（いずれも取り組み済み）。isoverallcomplete は Moodle 4.3 以降
+                if (cm.isoverallcomplete === true || cm.completionstate > 0) done.add(String(cm.id));
+            }
+        } catch {
+            // その科目の完了状態が読めなければ、外さずに残す
+        }
+    }
+    return events.filter((e) => !(COMPLETION_MODULES.includes(e.modulename) && done.has(cmidOf(e))));
 }
 
 /** 保存容量を抑えるため、使う項目だけ残す */
@@ -182,6 +215,14 @@ function slimEvent(e) {
 }
 
 /**
+ * 先生が設定した「完了予定日」（Moodle の表示では「〜 要完了」）か。提出期限ではない目安の日。
+ * 古いキャッシュには eventtype が無いので、名前の末尾でも判断する（lib/timeline-view.js と同じ判定）
+ */
+function isExpectCompletion(e) {
+    return e.eventtype === "expectcompletionon" || /(要完了|should be completed)\s*$/i.test(e.name ?? "");
+}
+
+/**
  * タイムラインを取得する（非表示設定を反映済み）。
  *
  * @param {{ force?: boolean, includeHidden?: boolean }} options
@@ -198,7 +239,8 @@ export async function getTimeline({ force = false, includeHidden = false } = {})
             (e.timesort * 1000 <= until &&
                 !settings.timelineHiddenEventIds.includes(e.id) &&
                 !settings.timelineHiddenCourses.includes(String(e.course?.id)) &&
-                !settings.timelineHiddenModuleNames.includes(e.modulename))
+                !settings.timelineHiddenModuleNames.includes(e.modulename) &&
+                !(settings.timelineHideExpectCompletion && isExpectCompletion(e)))
     );
     return { ...result, value: events };
 }

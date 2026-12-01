@@ -2,24 +2,30 @@
 // 流れは better-waseda-moodle の login.ts と同じ。
 
 import { parseHTML } from "./parse.js";
+import { readLoginInfo } from "./credentials.js";
 
-const { LOGIN_INFO_KEY, SAML_LOGIN_URL, MOODLE_ORIGIN } = globalThis.WMP;
+const { SAML_LOGIN_URL, MOODLE_ORIGIN } = globalThis.WMP;
 
 const MS_LOGIN_URL = "https://login.microsoftonline.com/b3865172-9887-4b3a-89ff-95a35b92f4c3/login";
 const WASEDA_IDP_URL = "https://iaidp.ia.waseda.jp/idp/profile/Authn/SAML2/POST/SSO";
 const MOODLE_ACS_URL = "https://wsdmoodle.waseda.jp/auth/saml2/sp/saml2-acs.php/wsdmoodle.waseda.jp";
 
 export class LoginRequiredError extends Error {
-    constructor() {
-        super("ログイン情報が設定されていません。設定画面で自動ログインを設定してください。");
+    constructor(message) {
+        super(message ?? globalThis.WMP.t("ログイン情報が設定されていません。設定画面で自動ログインを設定してください。"));
         this.name = "LoginRequiredError";
     }
 }
 
 export async function getLoginInfo() {
-    const { [LOGIN_INFO_KEY]: info } = await chrome.storage.local.get(LOGIN_INFO_KEY);
-    if (!info?.userId || !info?.password) throw new LoginRequiredError();
-    return info;
+    const info = await readLoginInfo();
+    if (info?.password) return info;
+    if (info?.lost) {
+        // 暗号化の鍵が消えた（拡張機能のデータを消した など）ので、保存したパスワードを元に戻せない。
+        // ログイン情報が無いときと同じ扱いにする（呼び出し側は LoginRequiredError を「未設定」として扱う）
+        throw new LoginRequiredError(globalThis.WMP.t("保存したパスワードを読み出せませんでした。設定画面で ID・パスワードを入れ直してください。"));
+    }
+    throw new LoginRequiredError();
 }
 
 function fetchWithCredentials(url, init = {}) {
@@ -91,7 +97,7 @@ export async function walkSSO(startUrl, spAcsUrl) {
         if (page.msConfig && !page.forms.some((f) => f.action === WASEDA_IDP_URL)) {
             // まだ Microsoft の画面にいる = パスワード違いや多要素認証など
             throw new Error(
-                "Microsoft のサインインを自動で通過できませんでした。ID・パスワードを確認するか、手動でログインしてください。"
+                globalThis.WMP.t("Microsoft のサインインを自動で通過できませんでした。ID・パスワードを確認するか、手動でログインしてください。")
             );
         }
     }
@@ -133,7 +139,7 @@ async function doLogin({ skipCheck = false, skipFinalRedirect = false } = {}) {
         // ログイン済みだと、SAML のログイン URL はフォームを出さずに Moodle のトップへ戻る
         const key = await fetchSessionKeyFromPage();
         if (key) return key;
-        throw new Error("Moodle のログインフォームが見つかりませんでした（ログイン手順が変わった可能性があります）");
+        throw new Error(globalThis.WMP.t("Moodle のログインフォームが見つかりませんでした（ログイン手順が変わった可能性があります）"));
     }
 
     await postForm(MOODLE_ACS_URL, spForm.hidden, { redirect: "manual" });
@@ -142,7 +148,7 @@ async function doLogin({ skipCheck = false, skipFinalRedirect = false } = {}) {
     }
 
     const key = await fetchSessionKeyFromPage();
-    if (!key && !skipFinalRedirect) throw new Error("ログインしましたがセッションキーを取得できませんでした");
+    if (!key && !skipFinalRedirect) throw new Error(globalThis.WMP.t("ログインしましたがセッションキーを取得できませんでした"));
     return key;
 }
 

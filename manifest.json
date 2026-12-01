@@ -2,7 +2,7 @@
     "manifest_version": 3,
     "name": "Waseda Moodle Plus",
     "short_name": "WMP",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Waseda Moodle を使いやすくする拡張機能（時間割・課題一覧・自動ログイン・ダークモードなど）",
     "minimum_chrome_version": "121",
     "browser_specific_settings": {
@@ -54,6 +54,8 @@
             ],
             "js": [
                 "lib/defaults.js",
+                "lib/i18n.js",
+                "lib/i18n-en.js",
                 "lib/util.js",
                 "lib/timeline-view.js",
                 "content/features.js",
@@ -64,6 +66,7 @@
                 "content/new-mycourses.js",
                 "content/new-calendar.js",
                 "content/new-course.js",
+                "content/new-category.js",
                 "content/main.js",
                 "content/a11y-bridge.js",
                 "content/fab-stack.js"
@@ -79,6 +82,8 @@
             ],
             "js": [
                 "lib/defaults.js",
+                "lib/i18n.js",
+                "lib/i18n-en.js",
                 "lib/util.js",
                 "lib/syllabus-info.js",
                 "content/syllabus-page.js"
@@ -94,6 +99,8 @@
             ],
             "js": [
                 "lib/defaults.js",
+                "lib/i18n.js",
+                "lib/i18n-en.js",
                 "content/video-url.js"
             ],
             "all_frames": true,
@@ -105,6 +112,8 @@
             ],
             "js": [
                 "lib/defaults.js",
+                "lib/i18n.js",
+                "lib/i18n-en.js",
                 "content/login-checkbox.js"
             ],
             "run_at": "document_end"
@@ -159,6 +168,15 @@
             ],
             "matches": [
                 "*://*.waseda.jp/*"
+            ]
+        },
+        {
+            "resources": [
+                "lib/i18n/*.json"
+            ],
+            "matches": [
+                "*://*.waseda.jp/*",
+                "https://login.microsoftonline.com/*"
             ]
         }
     ]

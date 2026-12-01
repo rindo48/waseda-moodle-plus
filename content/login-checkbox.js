@@ -18,7 +18,7 @@
         checkbox.id = CHECKBOX_ID;
         const label = document.createElement("label");
         label.htmlFor = CHECKBOX_ID;
-        label.textContent = "Waseda Moodle Plus で自動ログインを有効にする";
+        label.textContent = WMP.t("Waseda Moodle Plus で自動ログインを有効にする");
         label.style.cssText = "margin-left:.5em;font-size:.85em;line-height:1";
         const row = document.createElement("div");
         row.style.cssText = "display:flex;align-items:center;margin:.75em 0";
@@ -33,8 +33,9 @@
                 document.querySelector("#displayName")?.textContent?.trim();
             const password = passwordInput.value;
             if (!userId || !password) return;
-            chrome.storage.local.set({ [WMP.LOGIN_INFO_KEY]: { userId, password } });
-            WMP.setSettings({ autoLoginEnabled: true });
+            // 暗号化はバックグラウンドで行う（パスワードをそのままストレージに書かない）
+            // サインインでページが移動して応答を受け取れなくても、保存はバックグラウンドで続く
+            chrome.runtime.sendMessage({ type: "saveLoginInfo", payload: { userId, password } }).catch(() => {});
         };
         signIn.addEventListener("click", save, true);
         passwordInput.addEventListener("keydown", (e) => e.key === "Enter" && save(), true);

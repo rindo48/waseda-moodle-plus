@@ -14,7 +14,8 @@ keys="${AMO_KEYS_FILE:-$HOME/.amo-keys}"
 [ -f "$keys" ] || { echo "API キーのファイルがありません: $keys" >&2; exit 1; }
 set -a; . <(tr -d '\r' < "$keys"); set +a
 
-version="$(node -p "require('$root/manifest.json').version")"
+# Windows の node は Git Bash 形式のパス（/c/...）を読めないので、フォルダを移ってから相対パスで読む
+version="$(cd "$root" && node -p "require('./manifest.json').version")"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 

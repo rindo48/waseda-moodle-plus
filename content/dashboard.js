@@ -234,22 +234,42 @@ globalThis.WMP.initDashboard = async function initDashboard(initialSettings) {
         }
 
         days.forEach((day, col) => {
+            // 時限が重なる科目（2〜5限と4〜5限 など）は1つのまとまりにして、同じマスの中に横に並べる。
+            // 以前は先に置いた科目の時限を丸ごと飛ばしていたので、後から始まる科目が表示されなかった
+            const entries = Object.values(byDay[day] ?? {})
+                .flat()
+                .sort((a, b) => a.slot.from - b.slot.from || b.slot.to - a.slot.to);
+            let i = 0;
             let p = 1;
             while (p <= maxPeriod) {
-                const starting = byDay[day]?.[p] ?? [];
-                const span = starting.length > 0 ? Math.max(...starting.map(({ slot }) => slot.to - slot.from + 1)) : 1;
-                const isNow = isCurrentTerm && day === today && current !== undefined && current >= p && current < p + span;
+                while (i < entries.length && !(entries[i].slot.from >= p)) i++; // 時限が 0 などのおかしいデータで止まらないように
+                const group = [];
+                let to = p;
+                if (entries[i]?.slot.from === p) {
+                    to = entries[i].slot.to;
+                    while (i < entries.length && entries[i].slot.from <= to) {
+                        to = Math.max(to, entries[i].slot.to);
+                        group.push(entries[i++]);
+                    }
+                }
+                const span = to - p + 1;
+                const isNow = isCurrentTerm && day === today && current !== undefined && current >= p && current <= to;
+                const { children, lanes } = renderGroup(group, p);
                 grid.append(
                     el(
                         "div",
                         {
-                            class: `wmp-tt-cell${isNow ? " is-now" : ""}${isCurrentTerm && day === today ? " is-today" : ""}`,
-                            style: { gridColumn: String(col + 2), gridRow: `${p + 1} / span ${span}` },
+                            class: `wmp-tt-cell${lanes ? " is-overlap" : ""}${isNow ? " is-now" : ""}${isCurrentTerm && day === today ? " is-today" : ""}`,
+                            style: {
+                                gridColumn: String(col + 2),
+                                gridRow: `${p + 1} / span ${span}`,
+                                ...(lanes ? { gridTemplateColumns: `repeat(${lanes}, minmax(0, 1fr))` } : {}),
+                            },
                         },
-                        starting.map(({ course, slot }) => renderCourseBlock(course, slot))
+                        children
                     )
                 );
-                p += span;
+                p = to + 1;
             }
         });
 
@@ -273,6 +293,30 @@ globalThis.WMP.initDashboard = async function initDashboard(initialSettings) {
         );
 
         return grid;
+    }
+
+    /**
+     * 1つのマスに入る科目を並べる。全部が同じ時限なら縦に積む（これまでどおり。lanes は 0）。
+     * 時限がずれて重なっているときは、マスを外側の時間割と同じ行（subgrid）と、重ならないように分けた列に区切って置く
+     */
+    function renderGroup(group, from) {
+        const sameSlot = group.every(({ slot }) => slot.from === group[0].slot.from && slot.to === group[0].slot.to);
+        if (sameSlot) return { children: group.map(({ course, slot }) => renderCourseBlock(course, slot)), lanes: 0 };
+
+        const laneEnds = []; // 列ごとの、最後に置いた科目の終わりの時限
+        const placed = group.map((entry) => {
+            let lane = laneEnds.findIndex((end) => end < entry.slot.from);
+            if (lane === -1) lane = laneEnds.length;
+            laneEnds[lane] = entry.slot.to;
+            return { ...entry, lane };
+        });
+        const children = placed.map(({ course, slot, lane }) => {
+            const block = renderCourseBlock(course, slot);
+            block.style.gridRow = `${slot.from - from + 1} / span ${slot.to - slot.from + 1}`;
+            block.style.gridColumn = String(lane + 1);
+            return block;
+        });
+        return { children, lanes: laneEnds.length };
     }
 
     function renderCourseBlock(course, slot) {

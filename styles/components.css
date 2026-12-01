@@ -544,6 +544,13 @@ html.wmp-dark .wmp-scope,
     outline: 2px solid var(--wmp-accent);
     outline-offset: -1px;
 }
+/* 時限が重なる科目を、1つのマスの中に横に並べる（content/dashboard.js の renderGroup）。
+   行は外側の時間割の行をそのまま使う（subgrid）ので、時限の線と科目の上下がそろう */
+.wmp-tt-cell.is-overlap {
+    display: grid;
+    grid-template-rows: subgrid;
+    column-gap: 4px;
+}
 .wmp-tt-course {
     position: relative;
     flex: 1;

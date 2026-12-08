@@ -666,8 +666,10 @@ html.wmp-new .courseindex .courseindex-item.pageitem a {
 
 /* ===== 表 ===== */
 
+/* 見出しの行の下に太線を引く。thead が無い表は、1行目が全部 th のときだけ見出しの行とみなす
+   （課題の提出ステータスのように、各行の左の th が項目名になっている表では引かない） */
 html.wmp-new .generaltable thead th,
-html.wmp-new .generaltable > tbody > tr:first-child > th {
+html.wmp-new .generaltable > tbody > tr:first-child:not(:has(> td)) > th {
     border-bottom: 2px solid var(--wmpn-ink) !important;
     font-weight: 700;
 }

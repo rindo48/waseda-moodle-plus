@@ -181,7 +181,11 @@
         panel.setAttribute("aria-label", WMP.t("動画のURL"));
         const head = document.createElement("div");
         head.className = "head";
-        head.innerHTML = `<span>${WMP.t("動画のURL")}</span><small>Waseda Moodle Plus</small>`;
+        const headTitle = document.createElement("span");
+        headTitle.textContent = WMP.t("動画のURL");
+        const headName = document.createElement("small");
+        headName.textContent = "Waseda Moodle Plus";
+        head.append(headTitle, headName);
         listEl = document.createElement("ul");
         const note = document.createElement("div");
         note.className = "note";

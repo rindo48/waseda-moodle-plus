@@ -2257,3 +2257,109 @@ html.wmp-new .breadcrumb .wmp-crumb-text {
 html.wmp-new.wmp-show-category-list #region-main {
     display: block !important;
 }
+
+/* ===== フォルダ（mod/folder）: 点線の木の代わりに出すファイルの一覧（content/new-folder.js） ===== */
+
+html.wmp-new .wmp-folder-tree-hidden {
+    display: none !important;
+}
+.wmp-folder {
+    margin: 4px 0 16px;
+    font-family: var(--wmpn-font);
+}
+.wmp-folder-count {
+    margin-bottom: 6px;
+    color: var(--wmpn-ink-2);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+.wmp-folder-sub {
+    margin: 18px 0 6px;
+    color: var(--wmpn-ink);
+    font-size: 14px;
+    font-weight: 700;
+}
+.wmp-folder-files {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--wmpn-line);
+}
+.wmp-folder-file {
+    --wmpn-kind: #5f6670;
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid var(--wmpn-line-soft);
+}
+.wmp-folder-file[data-kind="pdf"] { --wmpn-kind: #b3261e; }
+.wmp-folder-file[data-kind="doc"] { --wmpn-kind: #2759b0; }
+.wmp-folder-file[data-kind="ppt"] { --wmpn-kind: #c2541b; }
+.wmp-folder-file[data-kind="xls"] { --wmpn-kind: #1d7a46; }
+.wmp-folder-file[data-kind="img"] { --wmpn-kind: #7a3fb0; }
+.wmp-folder-file[data-kind="media"] { --wmpn-kind: #0f7a86; }
+html.wmp-dark .wmp-folder-file { --wmpn-kind: #a4abb5; }
+html.wmp-dark .wmp-folder-file[data-kind="pdf"] { --wmpn-kind: #f08a80; }
+html.wmp-dark .wmp-folder-file[data-kind="doc"] { --wmpn-kind: #8fb1ef; }
+html.wmp-dark .wmp-folder-file[data-kind="ppt"] { --wmpn-kind: #f0a070; }
+html.wmp-dark .wmp-folder-file[data-kind="xls"] { --wmpn-kind: #74c995; }
+html.wmp-dark .wmp-folder-file[data-kind="img"] { --wmpn-kind: #c6a0ec; }
+html.wmp-dark .wmp-folder-file[data-kind="media"] { --wmpn-kind: #6fcfd9; }
+
+.wmp-folder-file:hover {
+    background: var(--wmpn-tint);
+}
+.wmp-folder a.wmp-folder-open {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 11px 8px 11px 4px;
+    color: var(--wmpn-ink) !important;
+    text-decoration: none !important;
+    background: none !important;
+}
+.wmp-folder-kind {
+    flex: none;
+    width: 46px;
+    padding: 3px 0;
+    border: 1px solid var(--wmpn-kind);
+    border-left-width: 4px;
+    color: var(--wmpn-kind);
+    font: 700 11px/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace;
+    letter-spacing: 0.04em;
+    text-align: center;
+}
+.wmp-folder-name {
+    min-width: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.wmp-folder a.wmp-folder-open:hover .wmp-folder-name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.wmp-folder a.wmp-folder-open:visited .wmp-folder-name {
+    color: var(--wmpn-ink-2);
+}
+.wmp-folder a.wmp-folder-save {
+    flex: none;
+    align-self: center;
+    margin-right: 4px;
+    padding: 4px 12px;
+    border: 1px solid var(--wmpn-line);
+    border-radius: var(--wmpn-r-ctl);
+    background: var(--wmpn-paper) !important;
+    color: var(--wmpn-ink-2) !important;
+    font-size: 13px;
+    text-decoration: none !important;
+}
+.wmp-folder a.wmp-folder-save:hover {
+    border-color: var(--wmpn-ink-2);
+    color: var(--wmpn-ink) !important;
+}
+.wmp-folder a:focus-visible {
+    outline: 2px solid var(--wmpn-enji);
+    outline-offset: -2px;
+}

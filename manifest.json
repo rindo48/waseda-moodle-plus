@@ -67,6 +67,7 @@
                 "content/new-calendar.js",
                 "content/new-course.js",
                 "content/new-category.js",
+                "content/new-folder.js",
                 "content/main.js",
                 "content/a11y-bridge.js",
                 "content/fab-stack.js"

@@ -35,6 +35,8 @@
     if (path === "/my/courses.php") WMP.initNewMyCourses(settings);
     if (path === "/calendar/view.php") WMP.initNewCalendar(settings);
     if (path === "/course/view.php") WMP.initNewCourse(settings);
+    // フォルダの中身を、点線の木ではなくファイルの一覧で出す（フォルダのページと、中身をコースのページに出しているフォルダ）
+    if (["/mod/folder/view.php", "/course/view.php", "/course/section.php"].includes(path)) WMP.initNewFolder();
     // パンくずのカテゴリーは押しても空のページに行くだけなので文字にし、カテゴリーのページには案内を出す
     WMP.initNewCategoryLinks();
     if (path === "/course/index.php") WMP.initNewCategory(settings);

@@ -1021,6 +1021,12 @@ html.wmp-new .course-content.wmp-course-enhanced .wmp-section-head {
     cursor: pointer;
     user-select: none;
 }
+/* Collapsed Topics の見出しには、右に浮かせた見えない ::before（幅 32px・見出しより少し高い）がある。
+   見出しの下にはみ出すと、回の最初の活動の行だけがそれを避けて狭くなり、「完了」ボタンが左にずれる。
+   見出しの中に収める */
+html.wmp-new .format-topcoll .course-content .sectionhead.toggle {
+    display: flow-root !important;
+}
 html.wmp-new .course-content.wmp-course-enhanced .wmp-section-head:focus-visible {
     outline: 2px solid var(--wmpn-enji);
     outline-offset: 2px;

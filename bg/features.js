@@ -78,6 +78,12 @@ function contentScripts(settings) {
         runAt: "document_start",
         world: "MAIN",
     });
+    add(settings.viewInBrowser, {
+        id: "open-files-in-new-tab",
+        matches: [MOODLE],
+        js: ["content/open-files-in-new-tab.js"],
+        runAt: "document_start",
+    });
     add(settings.fixSyllabusLink, {
         id: "fix-syllabus-link",
         matches: [

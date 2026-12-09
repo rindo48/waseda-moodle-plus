@@ -1088,15 +1088,21 @@ body:has(#page.drawers.show-drawer-right) {
     --wmp-fab-right: calc(315px + 24px);
 }
 
-/* いちばん下: アクセシビリティ。近づいたことを拾うため、入れ物に透明な余白（20px）を付けて、その分だけ外側にずらす */
+/* いちばん下: アクセシビリティ。ふだんは薄く、カーソルが近づいたら（content/fab-stack.js が .wmp-fab-near を付ける）はっきり出す。
+   入れ物はクリックを受けない（下にある動画の再生バーなどを押せるように）。ボタンだけが受ける */
 #local-accessibility-buttoncontainer.local-accessibility-buttoncontainer {
-    right: calc(var(--wmp-fab-right) - 20px) !important;
-    bottom: calc(var(--wmp-fab-gap) - 20px) !important;
+    right: var(--wmp-fab-right) !important;
+    bottom: var(--wmp-fab-gap) !important;
     z-index: 1030;
-    padding: 20px;
+    padding: 0 !important;
     opacity: 0.3;
     transition: opacity 0.15s ease-out;
+    pointer-events: none;
 }
+#local-accessibility-buttoncontainer.local-accessibility-buttoncontainer :is(button, a, [tabindex]) {
+    pointer-events: auto;
+}
+#local-accessibility-buttoncontainer.local-accessibility-buttoncontainer.wmp-fab-near,
 #local-accessibility-buttoncontainer.local-accessibility-buttoncontainer:hover,
 #local-accessibility-buttoncontainer.local-accessibility-buttoncontainer:focus-within {
     opacity: 1;

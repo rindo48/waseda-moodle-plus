@@ -122,6 +122,30 @@ globalThis.WMP.initNewShell = function initNewShell(initialSettings) {
         return (courses ?? []).filter((c) => c.year === year && !c.hidden).sort((a, b) => WMP.courseName(settings, a).localeCompare(WMP.courseName(settings, b), "ja"));
     }
 
+    const RAIL_SORTS = [
+        { value: "timetable", label: "時間割の順" },
+        { value: "name", label: "名前の順" },
+        { value: "deadline", label: "締切が近い順" },
+    ];
+
+    /** 左のメニューに出す科目を、選んだ並べ方にする（時間割の順は termCourses のまま） */
+    function railCourses() {
+        const list = termCourses();
+        const byName = (a, b) => WMP.courseName(settings, a).localeCompare(WMP.courseName(settings, b), "ja");
+        if (settings.railCourseSort === "name") return [...list].sort(byName);
+        if (settings.railCourseSort === "deadline") {
+            // 締切前の課題などがある科目を、いちばん近い締切の順に前へ。無い科目は時間割の順のまま後ろに並べる
+            const next = new Map();
+            for (const e of pendingEvents()) {
+                const id = String(e.course?.id);
+                if (!next.has(id) || e.timesort < next.get(id)) next.set(id, e.timesort);
+            }
+            const order = new Map(list.map((c, i) => [c.id, i]));
+            return [...list].sort((a, b) => (next.get(a.id) ?? Infinity) - (next.get(b.id) ?? Infinity) || order.get(a.id) - order.get(b.id));
+        }
+        return list;
+    }
+
     function pendingEvents() {
         const now = Date.now();
         return WMP.visibleEvents(events, settings).filter((e) => e.actionable !== false && e.timesort * 1000 > now - WMP.DAY);
@@ -148,7 +172,17 @@ globalThis.WMP.initNewShell = function initNewShell(initialSettings) {
     deadlineButton.setAttribute("aria-controls", "wmp-rail-panel");
 
     const courseList = el("ul", { class: "wmp-rail-courses" });
-    const courseHeading = el("div", { class: "wmp-rail-heading" }, WMP.t("今学期の科目"));
+    const sortSelect = el(
+        "select",
+        {
+            class: "wmp-rail-sort",
+            title: WMP.t("並び替え"),
+            "aria-label": WMP.t("今学期の科目の並び替え"),
+            onchange: (e) => WMP.setSettings({ railCourseSort: e.target.value }),
+        },
+        RAIL_SORTS.map((s) => el("option", { value: s.value }, WMP.t(s.label)))
+    );
+    const courseHeading = el("div", { class: "wmp-rail-heading" }, el("span", {}, WMP.t("今学期の科目")), sortSelect);
 
     const collapseButton = el("button", {
         type: "button",
@@ -185,9 +219,10 @@ globalThis.WMP.initNewShell = function initNewShell(initialSettings) {
             courseList.replaceChildren(el("li", { class: "wmp-rail-loading" }, el("div", { class: "wmp-spinner" })));
             return;
         }
-        const list = termCourses();
+        const list = railCourses();
         const pending = pendingEvents();
         courseHeading.hidden = list.length === 0;
+        sortSelect.value = RAIL_SORTS.some((s) => s.value === settings.railCourseSort) ? settings.railCourseSort : "timetable";
         courseList.replaceChildren(
             ...list.map((c) => {
                 const count = pending.filter((e) => String(e.course?.id) === c.id).length;

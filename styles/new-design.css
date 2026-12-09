@@ -301,10 +301,55 @@ html.wmp-new .wmp-design-toggle {
     padding-bottom: 8px;
 }
 .wmp-rail-heading {
-    padding: 14px 18px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 14px 10px 6px 18px;
     color: rgba(255, 255, 255, 0.62);
     font-size: 11px;
     font-weight: 700;
+}
+.wmp-rail-heading[hidden] {
+    display: none !important;
+}
+/* 「今学期の科目」の右の並び替え。見出しと同じ控えめな文字にして、触ったときだけ目立たせる */
+html.wmp-new .wmp-rail-sort {
+    appearance: none;
+    flex: none;
+    max-width: 96px;
+    margin: -4px 0;
+    padding: 3px 18px 3px 6px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' fill='none' stroke='%23fff' stroke-opacity='.7' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 5px center;
+    color: inherit;
+    font: inherit;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+/* ダークモードはフォームの select を一律に塗るので、ここでは見出しと同じ見た目に戻す */
+html.wmp-new.wmp-dark .wmp-rail-sort {
+    background-color: transparent !important;
+    color: inherit !important;
+    border-color: transparent !important;
+}
+html.wmp-new .wmp-rail-sort:hover,
+html.wmp-new.wmp-dark .wmp-rail-sort:hover {
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    color: #fff !important;
+}
+html.wmp-new .wmp-rail-sort:hover {
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #fff;
+}
+html.wmp-new .wmp-rail-sort:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 1px;
+}
+html.wmp-new .wmp-rail-sort option {
+    background: #fff !important;
+    color: #1d1d1f !important;
 }
 .wmp-rail-courses {
     margin: 0 !important;
@@ -2079,9 +2124,11 @@ html.wmp-new #page-site-index .wmp-empty-head {
         background: rgba(10, 12, 16, 0.45);
     }
     /* 引き出しの中では、たたんだ設定に関係なく名前まで出す */
-    html.wmp-new .wmp-rail .wmp-rail-label,
-    html.wmp-new .wmp-rail .wmp-rail-heading {
+    html.wmp-new .wmp-rail .wmp-rail-label {
         display: block !important;
+    }
+    html.wmp-new .wmp-rail .wmp-rail-heading:not([hidden]) {
+        display: flex !important;
     }
     html.wmp-new .wmp-rail .wmp-rail-item,
     html.wmp-new .wmp-rail .wmp-rail-course {

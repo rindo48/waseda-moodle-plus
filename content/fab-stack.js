@@ -32,4 +32,30 @@
     });
     mo.observe(document.body, { childList: true, subtree: true });
     update();
+
+    // アクセシビリティのボタン: カーソルが近く（40px 以内）に来たら、はっきり出す。
+    // 透明な余白で近づいたことを拾うと、その余白が下の動画の再生バーなどのクリックを奪うので、座標で判定する
+    const NEAR = 40;
+    let frame = 0;
+    let lastX = 0;
+    let lastY = 0;
+    function checkNear() {
+        frame = 0;
+        const box = document.getElementById("local-accessibility-buttoncontainer");
+        const button = box?.querySelector("button");
+        if (!button) return;
+        const r = button.getBoundingClientRect();
+        const dx = Math.max(r.left - lastX, 0, lastX - r.right);
+        const dy = Math.max(r.top - lastY, 0, lastY - r.bottom);
+        box.classList.toggle("wmp-fab-near", r.width > 0 && Math.hypot(dx, dy) <= NEAR);
+    }
+    addEventListener(
+        "pointermove",
+        (e) => {
+            lastX = e.clientX;
+            lastY = e.clientY;
+            if (!frame) frame = requestAnimationFrame(checkNear);
+        },
+        { passive: true }
+    );
 })();

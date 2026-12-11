@@ -14,6 +14,7 @@
     WMP.translateDom();
 
     let events = null;
+    let undated = [];
     let kind = "";
     let lastError = null;
 
@@ -57,10 +58,10 @@
         load(false);
     });
 
-    function filtered() {
-        if (!kind) return events;
-        if (kind === "other") return events.filter((e) => e.modulename !== "assign" && e.modulename !== "quiz");
-        return events.filter((e) => e.modulename === kind);
+    function filtered(list = events) {
+        if (!kind) return list;
+        if (kind === "other") return list.filter((e) => e.modulename !== "assign" && e.modulename !== "quiz");
+        return list.filter((e) => e.modulename === kind);
     }
 
     function render() {
@@ -73,6 +74,7 @@
             WMP.renderTimeline(filtered(), settings, {
                 filter: search.value,
                 onHide: (e) => WMP.hideEvent(e),
+                undated: filtered(undated),
             })
         );
         body.replaceChildren(...children);
@@ -109,6 +111,7 @@
         try {
             const result = await WMP.send("getTimeline", { force });
             events = result.value;
+            undated = result.undated ?? [];
             lastError = result.error ?? null;
             updated.textContent = WMP.t("{time} 時点", { time: WMP.timeFormat.format(new Date(result.timestamp)) });
             render();

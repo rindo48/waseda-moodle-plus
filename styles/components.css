@@ -263,6 +263,36 @@ html.wmp-dark .wmp-scope,
     background: var(--wmp-surface-2);
     font-size: 11px;
 }
+/* 期限なし（未提出）の欄。最初は閉じておく */
+.wmp-timeline-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.wmp-tl-undated > summary {
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+.wmp-tl-undated > summary::-webkit-details-marker {
+    display: none;
+}
+.wmp-tl-undated > summary::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    margin: 0 2px 0 1px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 0.15s;
+}
+.wmp-tl-undated[open] > summary::before {
+    transform: rotate(45deg);
+}
+.wmp-tl-undated:not([open]) > summary {
+    margin-bottom: 0 !important;
+}
 .wmp-tl-item {
     position: relative;
     display: flex;

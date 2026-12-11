@@ -92,11 +92,13 @@ globalThis.WMP.initNewShell = function initNewShell(initialSettings) {
 
     let courses = null;
     let events = [];
+    let undated = []; // 期限が無い未提出の課題（締切の欄の下に出す）
 
     async function load() {
         const [c, t] = await Promise.allSettled([WMP.send("getCourses"), WMP.send("getTimeline")]);
         courses = c.status === "fulfilled" ? c.value.value : [];
         events = t.status === "fulfilled" ? t.value.value : [];
+        undated = t.status === "fulfilled" ? (t.value.undated ?? []) : [];
         renderCourses();
         renderDeadlineCount();
         if (!panel.hidden) renderPanel();
@@ -287,7 +289,10 @@ globalThis.WMP.initNewShell = function initNewShell(initialSettings) {
     async function refresh() {
         panelBody.replaceChildren(el("div", { class: "wmp-empty" }, el("div", { class: "wmp-spinner", style: { margin: "0 auto" } })));
         const result = await WMP.send("getTimeline", { force: true }).catch(() => null);
-        if (result) events = result.value;
+        if (result) {
+            events = result.value;
+            undated = result.undated ?? [];
+        }
         renderPanel();
         renderDeadlineCount();
         renderCourses();
@@ -298,7 +303,7 @@ globalThis.WMP.initNewShell = function initNewShell(initialSettings) {
             panelBody.replaceChildren(el("div", { class: "wmp-empty" }, el("div", { class: "wmp-spinner", style: { margin: "0 auto" } })));
             return;
         }
-        panelBody.replaceChildren(WMP.renderTimeline(events, settings, { onHide: (e) => WMP.hideEvent(e) }));
+        panelBody.replaceChildren(WMP.renderTimeline(events, settings, { onHide: (e) => WMP.hideEvent(e), undated }));
     }
 
     function togglePanel(open = panel.hidden) {

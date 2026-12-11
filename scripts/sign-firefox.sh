@@ -21,7 +21,7 @@ trap 'rm -rf "$work"' EXIT
 
 # コミット済みの中身だけを使う（_metadata/ など Chrome が作るものを入れないため）
 git -C "$root" archive HEAD | tar -x -C "$work"
-rm -rf "$work/scripts" "$work/store" "$work/README.md" "$work/.gitignore"
+rm -rf "$work/scripts" "$work/store" "$work/site" "$work/README.md" "$work/.gitignore"
 
 mkdir -p "$root/dist"
 npx -y web-ext@8 sign --channel unlisted -s "$work" -a "$work/out" --approval-timeout 900000

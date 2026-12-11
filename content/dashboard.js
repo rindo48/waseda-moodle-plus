@@ -27,6 +27,7 @@ globalThis.WMP.initDashboard = async function initDashboard(initialSettings) {
     let courses = null;
     let coursesError = null;
     let events = [];
+    let undated = []; // 期限が無い未提出の課題
     let showHidden = false;
     let collecting = false;
     let collectMessage = "";
@@ -60,6 +61,7 @@ globalThis.WMP.initDashboard = async function initDashboard(initialSettings) {
         try {
             const result = await WMP.send("getTimeline", { force });
             events = result.value;
+            undated = result.undated ?? [];
         } catch {
             events = [];
         }
@@ -686,7 +688,7 @@ globalThis.WMP.initDashboard = async function initDashboard(initialSettings) {
             el(
                 "div",
                 { class: "wmp-card-body" },
-                WMP.renderTimeline(events, settings, { onHide: (e) => WMP.hideEvent(e), limit: showAllEvents ? undefined : LIMIT }),
+                WMP.renderTimeline(events, settings, { onHide: (e) => WMP.hideEvent(e), limit: showAllEvents ? undefined : LIMIT, undated }),
                 events.length > LIMIT
                     ? el(
                           "button",

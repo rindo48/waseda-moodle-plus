@@ -3,6 +3,8 @@
 Waseda Moodle を使いやすくするブラウザ拡張機能です（Chrome・Edge などの Chromium 系ブラウザと Firefox に対応）。
 [Better Waseda Moodle](https://github.com/mkihr-ojisan/better-waseda-moodle)（MIT License）を参考に作り直しました。ビルドは不要で、このフォルダをそのままブラウザに読み込めます。
 
+紹介ページ: https://rindo48.github.io/waseda-moodle-plus/
+
 ## インストール（Chrome・Edge・Brave など）
 
 **[Chrome ウェブストアからインストール](https://chromewebstore.google.com/detail/nbnefmjoeahdagcgcegcafenjfehnhla)** するのがおすすめです。「Chrome に追加」を押すだけで入り、新しい版が出ると自動で更新されます。Edge・Brave など、Chromium 系のほかのブラウザでも同じページから入れられます（Edge では「他のストアからの拡張機能を許可」を求められたら許可してください）。

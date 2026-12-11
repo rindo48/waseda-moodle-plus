@@ -1,6 +1,8 @@
 // Moodle の内部 Web API（/lib/ajax/service.php）を呼ぶ。
 
 import { fetchSessionKeyFromPage, LoginRequiredError, loginToMoodle } from "./login.js";
+import { parseHTML } from "./parse.js";
+import { parseDueFromText } from "./due-text.js";
 
 const { MOODLE_ORIGIN, getSettings, DAY } = globalThis.WMP;
 
@@ -139,7 +141,7 @@ async function withCacheOnce(key, ttlMs, force, fetcher) {
 }
 
 export async function clearCaches() {
-    await chrome.storage.local.remove(["timelineCache", "coursesCache"]);
+    await chrome.storage.local.remove(["timelineCache", "coursesCache", DESCRIPTION_DUE_CACHE]);
     await clearSessionKeyCache();
 }
 
@@ -158,7 +160,23 @@ async function fetchActionEvents(timesortfrom) {
         events.push(...data.events);
         if (data.events.length < LIMIT) break;
     }
-    return dropCompleted(events.map(slimEvent));
+    const result = await dropCompleted(events.map(slimEvent));
+    try {
+        result.push(...(await fetchDescriptionDueAssignments(result, timesortfrom)));
+    } catch (e) {
+        // 読めなくても、Moodle の締切だけで一覧は出す
+        console.error("fetchDescriptionDueAssignments failed", e);
+    }
+    return result;
+}
+
+/** 活動の URL（view.php?id=…）から cmid を取り出す */
+function cmidOf(e) {
+    try {
+        return new URL(e.url).searchParams.get("id");
+    } catch {
+        return null;
+    }
 }
 
 /**
@@ -170,13 +188,6 @@ async function fetchActionEvents(timesortfrom) {
 const COMPLETION_MODULES = ["questionnaire", "feedback", "choice"];
 
 async function dropCompleted(events) {
-    const cmidOf = (e) => {
-        try {
-            return new URL(e.url).searchParams.get("id");
-        } catch {
-            return null;
-        }
-    };
     const targets = events.filter((e) => COMPLETION_MODULES.includes(e.modulename) && e.course?.id && cmidOf(e));
     if (targets.length === 0) return events;
     const done = new Set();
@@ -192,6 +203,89 @@ async function dropCompleted(events) {
         }
     }
     return events.filter((e) => !(COMPLETION_MODULES.includes(e.modulename) && done.has(cmidOf(e))));
+}
+
+// ===== Moodle で期限を設定していない課題 =====
+//
+// Moodle の締切（タイムライン）には、期限が設定された課題しか出ない。期限を設定せず、説明文に
+// 「12月11日（金）13:00までに提出してください」とだけ書く先生もいるので、今の科目の課題一覧から
+// 未提出で Moodle の締切に出ていない課題を探し、説明文から期限を読み取れたものを締切に加える。
+// 期限がどこにも無い課題は「期限なし」（noDue: true、timesort: null）として別に返す。
+// 課題一覧・課題ページを開く API は通常のログインでは呼べないので、ページの HTML を読む。
+
+/** 説明文の期限から作った項目の eventtype */
+export const DESCRIPTION_DUE_EVENT = "wmpdescriptiondue";
+const DESCRIPTION_DUE_CACHE = "descriptionDueCache";
+/** 課題ページを読み直す間隔（先生が説明文を直すことがあるため） */
+const DESCRIPTION_DUE_TTL = 12 * 60 * 60 * 1000;
+
+/** 提出ステータスの文が「提出済み」か（「下書き（未提出）」は未提出として扱う） */
+function isSubmittedStatus(status) {
+    return /提出済み|submitted for grading/i.test(status) && !/未提出|not submitted/i.test(status);
+}
+
+async function fetchPage(url) {
+    await rateLimit();
+    const response = await fetch(url, { credentials: "include" });
+    if (!response.ok || response.url.startsWith(`${MOODLE_ORIGIN}/login/`)) throw new NotLoggedInError();
+    return response.text();
+}
+
+/**
+ * @param {object[]} known - Moodle の締切から取った項目（これに出ている課題は探さない）
+ * @param {number} from - これより前（Unix 秒）の期限は加えない
+ */
+async function fetchDescriptionDueAssignments(known, from) {
+    const now = Date.now();
+    const { value: courses } = await getCourses();
+    const current = courses.filter(
+        (c) => !c.hidden && (c.enddate ? c.enddate >= from : c.startdate >= (now - 365 * DAY) / 1000) && (!c.startdate || c.startdate * 1000 <= now + 14 * DAY)
+    );
+    const knownCmids = new Set(known.map(cmidOf).filter(Boolean));
+    const { [DESCRIPTION_DUE_CACHE]: cache = {} } = await chrome.storage.local.get(DESCRIPTION_DUE_CACHE);
+    const nextCache = {};
+    const results = [];
+
+    for (const course of current) {
+        let rows;
+        try {
+            rows = await parseHTML("assignOverview", await fetchPage(`${MOODLE_ORIGIN}/mod/assign/index.php?id=${encodeURIComponent(course.id)}`));
+        } catch {
+            continue;
+        }
+        for (const row of rows) {
+            if (!row.cmid || knownCmids.has(row.cmid) || isSubmittedStatus(row.status)) continue;
+            let info = cache[row.cmid];
+            if (!info || now - info.at > DESCRIPTION_DUE_TTL || !("hasDueDate" in info)) {
+                try {
+                    const view = await parseHTML("assignView", await fetchPage(`${MOODLE_ORIGIN}/mod/assign/view.php?id=${encodeURIComponent(row.cmid)}`));
+                    // Moodle で期限が設定されている課題（期限が過ぎて締切に出ていないもの など）は、説明文を見ない
+                    const hasDueDate = /期限|due/i.test(view.dates);
+                    info = { at: now, hasDueDate, due: hasDueDate ? null : parseDueFromText(view.description, now) };
+                } catch {
+                    continue;
+                }
+            }
+            nextCache[row.cmid] = info;
+            const noDue = info.due === null && !info.hasDueDate;
+            if (!noDue && (info.due === null || info.due < from)) continue;
+            results.push({
+                id: -Number(row.cmid), // Moodle のイベント ID と重ならないよう負の数にする
+                name: row.name,
+                activityname: row.name,
+                modulename: "assign",
+                eventtype: noDue ? undefined : DESCRIPTION_DUE_EVENT,
+                timesort: noDue ? null : info.due,
+                noDue,
+                overdue: !noDue && info.due * 1000 < now,
+                url: row.url,
+                actionable: true,
+                course: { id: Number(course.id), fullname: course.name },
+            });
+        }
+    }
+    await chrome.storage.local.set({ [DESCRIPTION_DUE_CACHE]: nextCache });
+    return results;
 }
 
 /** 保存容量を抑えるため、使う項目だけ残す */
@@ -224,6 +318,7 @@ function isExpectCompletion(e) {
 
 /**
  * タイムラインを取得する（非表示設定を反映済み）。
+ * value は期限のある項目。期限が無い未提出の課題は undated に分けて返す。
  *
  * @param {{ force?: boolean, includeHidden?: boolean }} options
  */
@@ -233,16 +328,19 @@ export async function getTimeline({ force = false, includeHidden = false } = {})
     const result = await withCache("timelineCache", 10 * 60 * 1000, force, () => fetchActionEvents(from));
 
     const until = Date.now() + settings.timelineForwardDays * DAY;
+    const shown = (e) =>
+        includeHidden ||
+        (!settings.timelineHiddenEventIds.includes(e.id) &&
+            !settings.timelineHiddenCourses.includes(String(e.course?.id)) &&
+            !settings.timelineHiddenModuleNames.includes(e.modulename));
     const events = result.value.filter(
         (e) =>
-            includeHidden ||
-            (e.timesort * 1000 <= until &&
-                !settings.timelineHiddenEventIds.includes(e.id) &&
-                !settings.timelineHiddenCourses.includes(String(e.course?.id)) &&
-                !settings.timelineHiddenModuleNames.includes(e.modulename) &&
-                !(settings.timelineHideExpectCompletion && isExpectCompletion(e)))
+            !e.noDue &&
+            shown(e) &&
+            (includeHidden || (e.timesort * 1000 <= until && !(settings.timelineHideExpectCompletion && isExpectCompletion(e))))
     );
-    return { ...result, value: events };
+    const undated = result.value.filter((e) => e.noDue && shown(e));
+    return { ...result, value: events, undated };
 }
 
 // ===== 受講科目 =====

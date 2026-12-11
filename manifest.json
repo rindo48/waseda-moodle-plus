@@ -102,7 +102,8 @@
                 "lib/defaults.js",
                 "lib/i18n.js",
                 "lib/i18n-en.js",
-                "content/video-url.js"
+                "content/video-url.js",
+                "content/video-controls.js"
             ],
             "all_frames": true,
             "run_at": "document_idle"

@@ -90,7 +90,17 @@ async function submitMicrosoftLogin(msConfig) {
  * @returns {Promise<{page, finalSpForm}>} - 最後に解析したページと、サービス側へ送るべきフォーム
  */
 export async function walkSSO(startUrl, spAcsUrl) {
-    let page = await parseHTML("forms", await (await fetchWithCredentials(startUrl)).text());
+    const response = await fetchWithCredentials(startUrl);
+    let page = await parseHTML("forms", await response.text());
+
+    if (page.msConfig && !page.msConfig.sFT && response.url.startsWith("https://login.microsoftonline.com/")) {
+        // Microsoft は先に「ブラウザーの SSO を試す」中継ページ（BssoInterrupt）を出すことがある。
+        // このページには flowToken などが無い。ブラウザではスクリプトが同じ URL に sso_reload=true を付けて
+        // 開き直し、ふつうのサインイン画面に進むので、同じことをする
+        const url = new URL(response.url);
+        url.searchParams.set("sso_reload", "true");
+        page = await parseHTML("forms", await (await fetchWithCredentials(url.href)).text());
+    }
 
     if (page.msConfig) {
         page = await submitMicrosoftLogin(page.msConfig);

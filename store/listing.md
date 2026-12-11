@@ -3,7 +3,8 @@
 Chrome ウェブストアと Firefox Add-ons（AMO）の申請画面に、そのまま貼り付けて使う。
 
 - プライバシーポリシーの URL: https://github.com/rindo48/waseda-moodle-plus/blob/main/PRIVACY.md
-- サポート・ホームページの URL: https://github.com/rindo48/waseda-moodle-plus
+- ホームページの URL: https://rindo48.github.io/waseda-moodle-plus/ （紹介ページ）
+- サポートの URL: https://github.com/rindo48/waseda-moodle-plus/issues
 - カテゴリ: 仕事効率化（Chrome: Productivity → Education でも可）／ AMO: Other または Productivity
 - 言語: 日本語
 
@@ -36,11 +37,15 @@ Waseda Moodle Plus
 
 ■ プライバシー
 情報はすべてブラウザの中だけで扱い、開発者や第三者には送りません。広告・アクセス解析はありません。
+
+紹介ページ: https://rindo48.github.io/waseda-moodle-plus/
 ソースコード: https://github.com/rindo48/waseda-moodle-plus
 
 ## 英語の説明（任意。審査担当者向けにもあると良い）
 
 An unofficial extension that makes Waseda University's Moodle easier to use: a timetable on the dashboard, a list of upcoming assignments with badge and notifications, automatic sign-in, dark mode, an optional new layout, quiz timer, and more. Not affiliated with Waseda University. All data stays in your browser; nothing is sent to the developer or third parties.
+
+Website: https://rindo48.github.io/waseda-moodle-plus/
 
 ---
 

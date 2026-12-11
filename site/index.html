@@ -3,14 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Waseda Moodle Plus：早稲田大学の Moodle を使いやすくするブラウザ拡張機能</title>
-<meta name="description" content="時間割、課題と締切の一覧、自動ログイン、ダークモードを Waseda Moodle に足す無料の拡張機能。Chrome・Edge・Brave に対応し、データはブラウザの外に出しません。">
+<title>Waseda Moodle Plus｜早稲田 Moodle の時間割・課題の締切通知・自動ログイン拡張機能</title>
+<meta name="description" content="早稲田大学の Moodle（Waseda Moodle）に、時間割、課題と締切の一覧・通知、自動ログイン、ダークモードを足す無料の拡張機能。Chrome・Edge・Brave・Firefox に対応し、データはブラウザの外に出しません。">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Waseda Moodle Plus">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://rindo48.github.io/waseda-moodle-plus/">
 <meta property="og:title" content="Waseda Moodle Plus：早稲田大学の Moodle を使いやすくするブラウザ拡張機能">
 <meta property="og:description" content="時間割、締切の一覧と通知、自動ログイン、ダークモード。無料で使える非公式の拡張機能です。">
 <meta property="og:image" content="https://rindo48.github.io/waseda-moodle-plus/share.jpg">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="Waseda Moodle Plus の時間割と課題一覧のダッシュボード">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon-128.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-128.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://rindo48.github.io/waseda-moodle-plus/#app",
+      "name": "Waseda Moodle Plus",
+      "alternateName": "早稲田 Moodle Plus",
+      "description": "早稲田大学の Moodle（Waseda Moodle）に、時間割、課題と締切の一覧・通知、自動ログイン、ダークモードを足す非公式の無料ブラウザ拡張機能。",
+      "applicationCategory": "BrowserApplication",
+      "applicationSubCategory": "Browser extension",
+      "operatingSystem": "Chrome, Microsoft Edge, Brave, Firefox 128+",
+      "softwareVersion": "1.1.6",
+      "inLanguage": ["ja", "en", "zh-CN", "zh-TW", "ko"],
+      "url": "https://rindo48.github.io/waseda-moodle-plus/",
+      "downloadUrl": "https://chromewebstore.google.com/detail/nbnefmjoeahdagcgcegcafenjfehnhla",
+      "installUrl": "https://chromewebstore.google.com/detail/nbnefmjoeahdagcgcegcafenjfehnhla",
+      "image": "https://rindo48.github.io/waseda-moodle-plus/icon-128.png",
+      "screenshot": [
+        "https://rindo48.github.io/waseda-moodle-plus/screenshot-1-dashboard.jpg",
+        "https://rindo48.github.io/waseda-moodle-plus/screenshot-2-popup.jpg",
+        "https://rindo48.github.io/waseda-moodle-plus/screenshot-3-dark.jpg",
+        "https://rindo48.github.io/waseda-moodle-plus/screenshot-4-options.jpg"
+      ],
+      "featureList": ["時間割の表示", "課題と締切の一覧", "締切の通知", "自動ログイン", "ダークモード", "小テストの残り時間の固定表示", "Ctrl+K での科目・締切の検索"],
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+      "sameAs": ["https://github.com/rindo48/waseda-moodle-plus"]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "早稲田大学の公式ツールですか？", "acceptedAnswer": { "@type": "Answer", "text": "いいえ。学生が個人で作っている非公式の拡張機能で、早稲田大学とは関係ありません。" } },
+        { "@type": "Question", "name": "お金はかかりますか？", "acceptedAnswer": { "@type": "Answer", "text": "かかりません。広告もなく、すべての機能を無料で使えます。" } },
+        { "@type": "Question", "name": "Firefox でも使えますか？", "acceptedAnswer": { "@type": "Answer", "text": "使えます。Firefox のストアは審査中なので、今は GitHub の Releases から署名済みの .xpi を入れてください。" } },
+        { "@type": "Question", "name": "入れるときに「信頼できません」と出ました", "acceptedAnswer": { "@type": "Answer", "text": "公開して間もない拡張機能すべてに出る表示です。「続行してインストール」を押せば入ります。" } },
+        { "@type": "Question", "name": "自動ログインはいつでも使えますか？", "acceptedAnswer": { "@type": "Answer", "text": "多要素認証を求められたときは使えません。共用のパソコンではオフにしてください。" } },
+        { "@type": "Question", "name": "スマートフォンでも使えますか？", "acceptedAnswer": { "@type": "Answer", "text": "使えません。パソコンの Chrome・Edge・Brave と、Firefox 128 以降に対応しています。" } }
+      ]
+    }
+  ]
+}
+</script>
 <meta name="theme-color" content="#f4f5f7">
 <link rel="canonical" href="https://rindo48.github.io/waseda-moodle-plus/">
 <meta name="site-kind" content="software">
@@ -199,17 +250,17 @@
         <div class="nav__menu">
           <div class="wrap grid">
             <a class="menu-card span-4" href="#timetable">
-              <div class="panel"><img class="frame__img" src="screenshot-1-dashboard.jpg" alt="時間割と課題一覧が並んだダッシュボード" loading="lazy"></div>
+              <div class="panel"><img class="frame__img" src="screenshot-1-dashboard.jpg" alt="時間割と課題一覧が並んだダッシュボード" width="1280" height="800" loading="lazy"></div>
               <span class="t-card">時間割</span>
               <span class="t-small muted">シラバスから曜日・時限・教室を読み取る</span>
             </a>
             <a class="menu-card span-4" href="#features">
-              <div class="panel"><img class="frame__img" src="screenshot-2-popup.jpg" alt="締切が近い課題の一覧を出したポップアップ" loading="lazy"></div>
+              <div class="panel"><img class="frame__img" src="screenshot-2-popup.jpg" alt="締切が近い課題の一覧を出したポップアップ" width="1280" height="800" loading="lazy"></div>
               <span class="t-card">締切の一覧と通知</span>
               <span class="t-small muted">アイコンの数字とデスクトップ通知で知らせる</span>
             </a>
             <a class="menu-card span-4" href="#features">
-              <div class="panel"><img class="frame__img" src="screenshot-3-dark.jpg" alt="ダークモードで表示した Moodle のダッシュボード" loading="lazy"></div>
+              <div class="panel"><img class="frame__img" src="screenshot-3-dark.jpg" alt="ダークモードで表示した Moodle のダッシュボード" width="1280" height="800" loading="lazy"></div>
               <span class="t-card">ダークモード</span>
               <span class="t-small muted">Moodle のすべてのページを暗い配色に</span>
             </a>

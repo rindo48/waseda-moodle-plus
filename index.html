@@ -34,7 +34,7 @@
       "softwareVersion": "1.1.7",
       "inLanguage": ["ja", "en", "zh-CN", "zh-TW", "ko"],
       "url": "https://rindo48.github.io/waseda-moodle-plus/",
-      "downloadUrl": "https://chromewebstore.google.com/detail/nbnefmjoeahdagcgcegcafenjfehnhla",
+      "downloadUrl": ["https://chromewebstore.google.com/detail/nbnefmjoeahdagcgcegcafenjfehnhla", "https://addons.mozilla.org/ja/firefox/addon/waseda-moodle-plus/"],
       "installUrl": "https://chromewebstore.google.com/detail/nbnefmjoeahdagcgcegcafenjfehnhla",
       "image": "https://rindo48.github.io/waseda-moodle-plus/icon-128.png",
       "screenshot": [
@@ -46,14 +46,14 @@
       "featureList": ["時間割の表示", "課題と締切の一覧", "締切の通知", "自動ログイン", "ダークモード", "小テストの残り時間の固定表示", "Ctrl+K での科目・締切の検索"],
       "isAccessibleForFree": true,
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
-      "sameAs": ["https://github.com/rindo48/waseda-moodle-plus"]
+      "sameAs": ["https://github.com/rindo48/waseda-moodle-plus", "https://chromewebstore.google.com/detail/nbnefmjoeahdagcgcegcafenjfehnhla", "https://addons.mozilla.org/ja/firefox/addon/waseda-moodle-plus/"]
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
         { "@type": "Question", "name": "早稲田大学の公式ツールですか？", "acceptedAnswer": { "@type": "Answer", "text": "いいえ。学生が個人で作っている非公式の拡張機能で、早稲田大学とは関係ありません。" } },
         { "@type": "Question", "name": "お金はかかりますか？", "acceptedAnswer": { "@type": "Answer", "text": "かかりません。広告もなく、すべての機能を無料で使えます。" } },
-        { "@type": "Question", "name": "Firefox でも使えますか？", "acceptedAnswer": { "@type": "Answer", "text": "使えます。Firefox のストアは審査中なので、今は GitHub の Releases から署名済みの .xpi を入れてください。" } },
+        { "@type": "Question", "name": "Firefox でも使えますか？", "acceptedAnswer": { "@type": "Answer", "text": "使えます。Firefox 128 以降なら、Firefox Add-ons（Mozilla のストア）から入れられます。" } },
         { "@type": "Question", "name": "入れるときに「信頼できません」と出ました", "acceptedAnswer": { "@type": "Answer", "text": "公開して間もない拡張機能すべてに出る表示です。「続行してインストール」を押せば入ります。" } },
         { "@type": "Question", "name": "自動ログインはいつでも使えますか？", "acceptedAnswer": { "@type": "Answer", "text": "多要素認証を求められたときは使えません。共用のパソコンではオフにしてください。" } },
         { "@type": "Question", "name": "スマートフォンでも使えますか？", "acceptedAnswer": { "@type": "Answer", "text": "使えません。パソコンの Chrome・Edge・Brave と、Firefox 128 以降に対応しています。" } }
@@ -284,10 +284,10 @@
   <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text">
       <div class="hero__c">
-        <a class="pill" href="#faq"><span>バージョン 1.1.7</span><span class="muted">Chrome・Edge・Brave に対応</span></a>
+        <a class="pill" href="#faq"><span>バージョン 1.1.7</span><span class="muted">Chrome・Edge・Brave・Firefox に対応</span></a>
         <h1 id="hero-h">早稲田の Moodle を使いやすくする拡張機能</h1>
         <p class="hero__lead">ダッシュボードに時間割を出し、締切が近い課題をアイコンの数字と通知で知らせます。ログインが切れても自動で入り直します。無料で、広告はありません。</p>
-        <div class="btn-row"><a class="btn btn--primary" href="https://chromewebstore.google.com/detail/nbnefmjoeahdagcgcegcafenjfehnhla">Chrome に追加</a><a class="btn btn--secondary" href="https://github.com/rindo48/waseda-moodle-plus">GitHub でコードを見る</a></div>
+        <div class="btn-row"><a class="btn btn--primary" href="https://chromewebstore.google.com/detail/nbnefmjoeahdagcgcegcafenjfehnhla">Chrome に追加</a><a class="btn btn--secondary" href="https://addons.mozilla.org/ja/firefox/addon/waseda-moodle-plus/">Firefox に追加</a><a class="btn btn--secondary" href="https://github.com/rindo48/waseda-moodle-plus">GitHub でコードを見る</a></div>
       </div>
       <div class="hero__window" data-fx="painterly-landscape" data-fx-seed="7" role="img" aria-label="拡張機能のポップアップ。締切が近い課題が並び、選んだ課題の残り時間と通知が出ている">
         <div class="ly-piece w-win" aria-hidden="true">
@@ -502,7 +502,7 @@
         <div class="faq span-6 start-7">
           <div class="faq__item"><h3>早稲田大学の公式ツールですか？</h3><p>いいえ。学生が個人で作っている非公式の拡張機能で、早稲田大学とは関係ありません。</p></div>
           <div class="faq__item"><h3>お金はかかりますか？</h3><p>かかりません。広告もなく、すべての機能を無料で使えます。</p></div>
-          <div class="faq__item"><h3>Firefox でも使えますか？</h3><p>使えます。Firefox のストアは審査中なので、今は GitHub の Releases から署名済みの .xpi を入れてください。</p></div>
+          <div class="faq__item"><h3>Firefox でも使えますか？</h3><p>使えます。Firefox 128 以降なら、<a class="link" href="https://addons.mozilla.org/ja/firefox/addon/waseda-moodle-plus/">Firefox Add-ons</a>（Mozilla のストア）から入れられます。</p></div>
           <div class="faq__item"><h3>入れるときに「信頼できません」と出ました</h3><p>公開して間もない拡張機能すべてに出る表示です。「続行してインストール」を押せば入ります。</p></div>
           <div class="faq__item"><h3>自動ログインはいつでも使えますか？</h3><p>多要素認証を求められたときは使えません。共用のパソコンではオフにしてください。</p></div>
           <div class="faq__item"><h3>スマートフォンでも使えますか？</h3><p>使えません。パソコンの Chrome・Edge・Brave と、Firefox 128 以降に対応しています。</p></div>
@@ -517,7 +517,7 @@
     <div class="closing__cta close--type">
       <div class="section-head">
         <h2 id="close-h">Chrome に入れて試す</h2>
-        <p class="t-small muted">無料です。Edge や Brave でも同じページから入れられます。</p>
+        <p class="t-small muted">無料です。Edge や Brave でも同じページから入れられます。Firefox は <a class="link" href="https://addons.mozilla.org/ja/firefox/addon/waseda-moodle-plus/">Firefox Add-ons</a> から。</p>
       </div>
       <a class="btn btn--primary btn--xl btn--wide" href="https://chromewebstore.google.com/detail/nbnefmjoeahdagcgcegcafenjfehnhla">Chrome に追加<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
     </div>

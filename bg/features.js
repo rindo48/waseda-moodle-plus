@@ -71,6 +71,12 @@ function contentScripts(settings) {
         runAt: "document_start",
         world: "MAIN",
     });
+    add(settings.preloadLinks, {
+        id: "preload-links",
+        matches: [MOODLE],
+        js: ["content/preload-links.js"],
+        runAt: "document_end",
+    });
     add(settings.assignmentFilenameEnabled, {
         id: "assignment-filename",
         matches: ["https://wsdmoodle.waseda.jp/mod/assign/view.php*"],

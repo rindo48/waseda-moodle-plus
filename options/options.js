@@ -563,6 +563,7 @@
                 toggle("removeLoadingVideo", "動画の前のイントロを消す", "授業動画の再生前に流れる大学のイントロ動画をスキップします。"),
                 toggle("videoUrlCopy", "動画のURLをコピーできるようにする", "授業動画のページの左下に「動画のURL」ボタンを出し、動画ファイル（mp4 など）や配信ストリーム（m3u8 など）の URL をコピー・別タブで開けるようにします。"),
                 toggle("fasterBackAndForward", "戻る・進むを速くする", "ブラウザの戻る・進むボタンで、ページを読み込み直さずにすぐ表示します。"),
+                toggle("preloadLinks", "リンク先を先に読み込む", "リンクにマウスを重ねたら、そのページを先に読み込んでおき、クリックしたときにすぐ開けるようにします（Chrome のみ）。ダッシュボード・科目・カレンダー・成績のページだけが対象で、課題や資料などの活動のページは先に読み込みません（開いただけで「閲覧済み」になるため）。"),
                 toggle("fixSyllabusLink", "シラバスのリンクを修正", "右クリック禁止を解除し、検索結果から新しいタブで開けるようにします。"),
                 toggle("fixPortalLink", "成績照会・科目登録メニューの待ち時間をなくす", "「ただいま処理中です」と表示されて10秒待たされるのを防ぎます。"),
                 toggle("updateCheckEnabled", "新しいバージョンを知らせる", "GitHub の最新リリースを1日1回確認し、新しいバージョンがあればポップアップ（課題一覧）の上でお知らせします（更新は手動です）。"),
@@ -665,6 +666,8 @@
     );
 
     render();
+    // ほかの画面から「#auto-login」などを付けて開いたときは、その欄まで動かす（欄は後から作るので自動では動かない）
+    if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ block: "start" });
     const observeSections = () => main.querySelectorAll(".op-section").forEach((s) => observer.observe(s));
     observeSections();
     new MutationObserver(observeSections).observe(main, { childList: true });

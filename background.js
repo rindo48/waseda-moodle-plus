@@ -24,7 +24,10 @@ const handlers = {
     getCourses: (p) => getCourses(p ?? {}),
     getCalendarMonth: (p) => getCalendarMonth(p),
     /** Moodle のページ（コンテンツスクリプト）からは設定画面を直接開けないので、代わりに開く */
-    openOptions: () => chrome.runtime.openOptionsPage(),
+    openOptions: (p) =>
+        p?.section
+            ? chrome.tabs.create({ url: chrome.runtime.getURL(`options/options.html#${encodeURIComponent(p.section)}`) })
+            : chrome.runtime.openOptionsPage(),
     /** MyWaseda などを、ログインを済ませるページ経由で開く */
     openLauncher: ({ target }) => {
         if (!LAUNCH_TARGETS.includes(target)) throw new Error(globalThis.WMP.t("開けないページです"));

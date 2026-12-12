@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="painting" data-buttons="solid" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Waseda Moodle Plus – Timetable, deadline alerts and auto sign-in for Waseda Moodle</title>
+<meta name="description" content="A free browser extension for Waseda University's Moodle (Waseda Moodle, wsdmoodle): a timetable, a list of upcoming deadlines with notifications, automatic sign-in and dark mode. For Chrome, Edge, Brave and Firefox. Your data never leaves your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Waseda Moodle Plus">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:url" content="https://rindo48.github.io/waseda-moodle-plus/en/">
+<meta property="og:title" content="Waseda Moodle Plus: a browser extension that makes Waseda Moodle easier to use">
+<meta property="og:description" content="A timetable, upcoming deadlines with notifications, automatic sign-in and dark mode. A free, unofficial extension.">
+<meta property="og:image" content="https://rindo48.github.io/waseda-moodle-plus/share.jpg">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="The Waseda Moodle Plus dashboard with a timetable and a list of assignments">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon-128.png" type="image/png">
+<link rel="apple-touch-icon" href="../icon-128.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://rindo48.github.io/waseda-moodle-plus/#app",
+      "name": "Waseda Moodle Plus",
+      "description": "A free, unofficial browser extension for Waseda University's Moodle (Waseda Moodle, wsdmoodle): a timetable on the dashboard, a list of upcoming deadlines with notifications, automatic sign-in and dark mode.",
+      "applicationCategory": "BrowserApplication",
+      "applicationSubCategory": "Browser extension",
+      "operatingSystem": "Chrome, Microsoft Edge, Brave, Firefox 128+",
+      "softwareVersion": "1.1.7",
+      "inLanguage": [
+        "ja",
+        "en",
+        "zh-CN",
+        "zh-TW",
+        "ko"
+      ],
+      "url": "https://rindo48.github.io/waseda-moodle-plus/en/",
+      "downloadUrl": [
+        "https://chromewebstore.google.com/detail/nbnefmjoeahdagcgcegcafenjfehnhla",
+        "https://addons.mozilla.org/en-US/firefox/addon/waseda-moodle-plus/"
+      ],
+      "installUrl": "https://chromewebstore.google.com/detail/nbnefmjoeahdagcgcegcafenjfehnhla",
+      "image": "https://rindo48.github.io/waseda-moodle-plus/icon-128.png",
+      "screenshot": [
+        "https://rindo48.github.io/waseda-moodle-plus/screenshot-1-dashboard.jpg",
+        "https://rindo48.github.io/waseda-moodle-plus/screenshot-2-popup.jpg",
+        "https://rindo48.github.io/waseda-moodle-plus/screenshot-3-dark.jpg",
+        "https://rindo48.github.io/waseda-moodle-plus/screenshot-4-options.jpg"
+      ],
+      "featureList": [
+        "Timetable on the dashboard",
+        "List of assignments and deadlines",
+        "Deadline notifications",
+        "Automatic sign-in",
+        "Dark mode",
+        "Pinned quiz timer",
+        "Search courses and deadlines with Ctrl+K"
+      ],
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "JPY"
+      },
+      "sameAs": [
+        "https://github.com/rindo48/waseda-moodle-plus",
+        "https://chromewebstore.google.com/detail/nbnefmjoeahdagcgcegcafenjfehnhla",
+        "https://addons.mozilla.org/en-US/firefox/addon/waseda-moodle-plus/"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is this an official Waseda University tool?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is an unofficial extension made by a student and is not affiliated with Waseda University."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it cost anything?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. There are no ads, and every feature is free."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work in Firefox?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. On Firefox 128 or later, install it from Firefox Add-ons, Mozilla's store."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Chrome says the extension is not trusted",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Chrome shows this for every recently published extension. Click “Continue to install” to add it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does automatic sign-in always work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not when multi-factor authentication is required. Turn it off on shared computers."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work on a phone?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It works in Chrome, Edge and Brave on a computer, and in Firefox 128 or later."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it available in English?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The extension follows your browser's language and is available in English, Japanese, Simplified Chinese, Traditional Chinese and Korean."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<meta name="theme-color" content="#f4f5f7">
+<link rel="canonical" href="https://rindo48.github.io/waseda-moodle-plus/en/">
+<link rel="alternate" hreflang="ja" href="https://rindo48.github.io/waseda-moodle-plus/">
+<link rel="alternate" hreflang="en" href="https://rindo48.github.io/waseda-moodle-plus/en/">
+<link rel="alternate" hreflang="x-default" href="https://rindo48.github.io/waseda-moodle-plus/">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=DM+Mono:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/system.css">
+<link rel="stylesheet" href="../assets/ui/cards.css">
+<link rel="stylesheet" href="../assets/motion/motion.css">
+<link rel="stylesheet" href="../assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="../assets/layout/layout.css">
+<link rel="stylesheet" href="../assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #f4f5f7; --p-surface: #eceef1; --p-ink: #15181c; --p-muted: #555c66;
+  --p-accent: #8c1d2b; --p-accent-ink: #f4f5f7; --p-action: #8c1d2b; --p-action-ink: #f4f5f7;
+  --p-inv-bg: #15181c; --p-inv-surface: #212429; --p-inv-ink: #f4f5f7; --p-inv-muted: #96989c;
+  --p-inv-accent: #f4f5f7; --p-inv-accent-ink: #15181c; --p-inv-action: #f4f5f7; --p-inv-action-ink: #15181c;
+  --font-display: "Instrument Sans", "Zen Kaku Gothic New", system-ui, sans-serif;
+  --font-text: "Instrument Sans", "Zen Kaku Gothic New", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.028em;
+  --display-tracking-xl: -0.036em;
+  --display-stretch: 96%;
+  --ly-scale: 1.04;
+}
+</style>
+<link rel="stylesheet" href="../assets/ui/base.css">
+<link rel="stylesheet" href="../assets/ui/window/fragment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="../assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="../assets/moments/moments.js">
+<link rel="modulepreload" href="../assets/moments/lib.js">
+<link rel="modulepreload" href="../assets/moments/pinned-chapters/moment.js">
+<!-- page CSS: only what sits inside a visual (the extension's own screens drawn in HTML) -->
+<style>
+  :lang(ja) :is(h1, h2, h3) { letter-spacing: -0.01em; line-break: strict; word-break: auto-phrase; }
+  .hero--centred h1 { max-width: 12em; }
+  .nav__logo img { width: 28px; height: 28px; border-radius: 6px; }
+
+  /* hero: the toolbar popup of the extension, drawn on the painted ground (fallback under WebGL) */
+  .hero__window { background:
+    radial-gradient(120% 60% at 70% 118%, #6f7f3a 0 40%, transparent 41%),
+    radial-gradient(90% 50% at 10% 108%, #57703f 0 42%, transparent 43%),
+    radial-gradient(80% 40% at 60% 92%, #9fb2c4 0 40%, transparent 41%),
+    linear-gradient(#5f93cc, #a9c7e4 70%, #c8d6dd); }
+  .w-win { background: #fff; color: #15181c; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px rgb(21 24 28 / .08), 0 24px 48px -24px rgb(21 24 28 / .45); font: 400 13px/1.45 var(--font-text); }
+  .w-win__bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-bottom: 1px solid #e6e8eb; color: #555c66; }
+  .w-win__bar img { width: 18px; height: 18px; border-radius: 4px; }
+  .w-win__bar b { color: #15181c; font-weight: 500; }
+  .w-win__bar .sp { flex: 1; }
+  .w-win__badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #8c1d2b; color: #fff; font: 500 12px/20px var(--font-text); text-align: center; }
+  .w-win__body { display: grid; grid-template-columns: 300px 1fr; min-height: 420px; }
+  .w-list { border-right: 1px solid #e6e8eb; padding: 10px; display: grid; align-content: start; gap: 2px; }
+  .w-list__h { padding: 6px 8px 8px; color: #555c66; font-size: 12px; }
+  .w-row { display: grid; grid-template-columns: 4px 1fr auto; gap: 2px 10px; padding: 8px; border-radius: 8px; }
+  .w-row.is-on { background: #f4f5f7; }
+  .w-row i { grid-row: 1 / span 2; border-radius: 2px; background: var(--c); }
+  .w-row b { font-weight: 500; }
+  .w-row time { color: #8c1d2b; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .w-row span { grid-column: 2 / -1; color: #555c66; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .w-open { padding: 16px 20px; display: grid; align-content: start; gap: 10px; }
+  .w-open__course { color: #555c66; display: flex; align-items: center; gap: 8px; }
+  .w-open__course::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: #2759b0; }
+  .w-open h3 { margin: 0; font: 500 18px/1.35 var(--font-text); letter-spacing: 0; }
+  .w-open dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; }
+  .w-open dt { color: #555c66; } .w-open dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .w-left { color: #8c1d2b; font-weight: 500; }
+  .w-note { display: flex; gap: 10px; align-items: start; padding: 10px 12px; border-radius: 10px; background: #f4f5f7; }
+  .w-note img { width: 22px; height: 22px; border-radius: 5px; flex: none; }
+  .w-note b { display: block; font-weight: 500; }
+  .w-acts { display: flex; gap: 8px; }
+  .w-acts span { height: 30px; padding: 0 12px; border-radius: 6px; display: inline-flex; align-items: center; font-weight: 500; background: #8c1d2b; color: #fff; }
+  .w-acts span + span { background: #eceef1; color: #15181c; }
+  @media (max-width: 639px) {
+    .w-win__body { grid-template-columns: 1fr; }
+    .w-list { display: none; }
+    .w-open { padding: 12px 14px; gap: 8px; }
+    .w-open__course { display: none; }
+    .w-win__bar .sp ~ span:not(.w-win__badge) { display: none; }
+  }
+
+  /* app-frame: the dashboard's course list (left) and the timetable (right) */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+  .ui-win__row .ui-avatar[data-c] { background: var(--c); color: #fff; }
+  .tt { padding: 16px 18px; font: 400 13px/1.35 var(--font-text); color: var(--u-ink, #15181c); }
+  .tt__head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+  .tt__head b { font-weight: 500; font-size: 15px; }
+  .tt__head span { color: var(--u-muted, #555c66); }
+  .tt__grid { display: grid; grid-template-columns: 28px repeat(5, minmax(0, 1fr)); grid-template-rows: 24px; grid-auto-rows: 64px; gap: 4px; }
+  .app .ui-win__search { white-space: nowrap; }
+  .tt__grid > .d { display: grid; place-items: center; height: 24px; color: var(--u-muted, #555c66); }
+  .tt__grid > .p { display: grid; place-items: center; color: var(--u-muted, #555c66); font-variant-numeric: tabular-nums; }
+  .tt__grid > .c { position: relative; border-radius: 6px; padding: 6px 8px; background: color-mix(in srgb, var(--c) 14%, #fff); border-left: 3px solid var(--c); overflow: hidden; }
+  .tt__grid > .c b { display: block; font-weight: 500; white-space: nowrap; }
+  .tt__grid > .c span { color: var(--u-muted, #555c66); font-size: 12px; }
+  .tt__grid > .c em { position: absolute; top: 5px; right: 6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #8c1d2b; color: #fff; font: 500 11px/18px var(--font-text); font-style: normal; text-align: center; }
+  .tt__grid > .e { border-radius: 6px; background: #f4f5f7; }
+  .tt__grid > .d:first-child { visibility: hidden; }
+  @media (max-width: 639px) { .tt { padding: 12px; } .tt__grid { grid-template-columns: 20px repeat(5, minmax(0, 1fr)); gap: 3px; } .tt__grid > .c { padding: 4px 4px 4px 5px; } .tt__grid > .c span, .tt__grid > .c em { display: none; } .tt__grid > .c b { white-space: normal; word-break: break-all; font-size: 13px; line-height: 1.3; } }
+
+  /* features: small working pieces of the extension on each card's panel */
+  #more .panel { --p-h: 300px; }
+  .pc { position: absolute; left: 50%; top: 48px; transform: translateX(-50%); width: min(360px, calc(100% - 48px)); background: #fff; color: #15181c; border-radius: 12px; box-shadow: 0 0 0 1px rgb(21 24 28 / .08), 0 18px 36px -20px rgb(21 24 28 / .4); font: 400 14px/1.5 var(--font-text); overflow: hidden; }
+  .pc__bar { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-bottom: 1px solid #e6e8eb; color: #555c66; font-size: 13px; }
+  .pc__bar .sp { flex: 1; }
+  .pc__kbd { font: 500 12px/1 var(--font-mono); padding: 4px 6px; border: 1px solid #d4d8dd; border-radius: 4px; color: #555c66; }
+  .pc__body { padding: 14px; display: grid; gap: 8px; }
+  .pc__timer { display: flex; align-items: baseline; justify-content: space-between; padding: 12px 14px; border-radius: 10px; background: #15181c; color: #fff; }
+  .pc__timer b { font: 500 28px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+  .pc__q { padding: 10px 12px; border: 1px solid #e6e8eb; border-radius: 8px; }
+  .pc__q span { color: #555c66; font-size: 13px; }
+  .pc__search { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border: 1px solid #d4d8dd; border-radius: 8px; }
+  .pc__search .caret { width: 1px; height: 16px; background: #15181c; }
+  .pc__hit { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; }
+  .pc__hit.is-on { background: #f5e5e7; }
+  .pc__hit small { margin-left: auto; color: #555c66; font-size: 12px; }
+  .pc__dot { width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; }
+  .pc__file { display: flex; align-items: center; gap: 12px; padding: 9px 4px; border-bottom: 1px solid #eceef1; }
+  .pc__kind { flex: none; width: 42px; padding: 2px 0; border: 1px solid var(--c); border-left-width: 4px; color: var(--c); font: 700 11px/1.2 var(--font-mono); text-align: center; }
+  .pc__file span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pc__file small { margin-left: auto; flex: none; padding: 2px 8px; border: 1px solid #d4d8dd; border-radius: 4px; color: #555c66; font-size: 12px; }
+  .pc__warn { padding: 12px 14px; border-left: 3px solid #8c1d2b; background: #f5e5e7; border-radius: 6px; }
+  .pc__warn b { display: block; font-weight: 500; }
+  .pc__btns { display: flex; gap: 8px; }
+  .pc__btns span { height: 30px; padding: 0 12px; border-radius: 6px; display: inline-flex; align-items: center; font-weight: 500; background: #8c1d2b; color: #fff; font-size: 13px; }
+  .pc__btns span + span { background: #eceef1; color: #15181c; }
+  @media (min-width: 1024px) and (max-width: 1279px) { #more .panel { --p-h: 270px; } }
+  @media (min-width: 640px) and (max-width: 1023px) { #more .panel { --p-h: 380px; } main > #features[data-moment]:not(.is-live) { height: 100svh; min-height: 0; } #features:not(.is-live) .mo-pc__visual > img { max-height: 20svh; } }
+  @media (max-width: 639px) { #more .panel { --p-h: 190px; } .pc { top: 24px; } .pc__q, .pc__hit + .pc__hit, .pc__file:nth-child(n+3), .pc__btns { display: none; } }
+
+  /* a phone: the three steps at rest fill exactly two screens */
+  @media (max-width: 639px) { main > #features[data-moment]:not(.is-live) { height: calc(2 * 100lvh); min-height: 0; } #features .mo-pc__visual > img { aspect-ratio: 5 / 4; max-height: none; object-position: left top; } }
+  .browsers { list-style: none; margin: var(--s-6) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4); }
+  .browsers li { display: grid; justify-items: start; gap: var(--s-2); font-size: var(--t-small); color: var(--muted); }
+  .browsers img { width: 40px; height: 40px; }
+  #privacy .frame { aspect-ratio: 5 / 4; height: auto; }
+  /* privacy: where the extension talks to, as the options page lists it */
+  .net { position: absolute; left: 56px; top: 56px; width: 560px; background: #fff; color: #15181c; border-radius: 12px; box-shadow: 0 0 0 1px rgb(21 24 28 / .08), 0 18px 36px -20px rgb(21 24 28 / .4); font: 400 14px/1.5 var(--font-text); overflow: hidden; }
+  .net__bar { display: flex; align-items: center; height: 40px; padding: 0 16px; border-bottom: 1px solid #e6e8eb; color: #555c66; font-size: 13px; gap: 8px; }
+  .net__row { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 12px 16px; border-bottom: 1px solid #eceef1; }
+  .net__row code { font: 500 13px/1.4 var(--font-mono); }
+  .net__row span { grid-column: 1; color: #555c66; font-size: 13px; }
+  .net__row em { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-style: normal; font-size: 12px; padding: 2px 8px; border-radius: 4px; background: #eceef1; color: #15181c; }
+  .net__row--no em { background: #f5e5e7; color: #8c1d2b; }
+  @media (max-width: 1279px) { .net { left: 32px; top: 40px; width: 520px; } }
+  @media (max-width: 639px) { .net { left: 16px; top: 24px; width: 420px; } }
+</style>
+</head>
+<body>
+<!-- type: software (a browser extension for Waseda University's Moodle)
+     deal: hero centred, nav nav-cards, close close-type, footer footer-statement, rhythm surface-pairs, buttons solid,
+     mark: the client's own icon (replaces the dealt stack), grounds none, effect painterly-landscape in the hero window
+     palette: the extension's own colours through start.mjs brand (its grey ground and Waseda maroon), type instrument
+     moments: pinned-chapters in #features -->
+
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><img src="../icon-128.png" alt="" width="28" height="28">Waseda Moodle Plus</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#timetable">Features <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <a class="menu-card span-4" href="#timetable">
+              <div class="panel"><img class="frame__img" src="../screenshot-1-dashboard.jpg" alt="The dashboard with a timetable and a list of assignments" width="1280" height="800" loading="lazy"></div>
+              <span class="t-card">Timetable</span>
+              <span class="t-small muted">Reads days, periods and rooms from the syllabus</span>
+            </a>
+            <a class="menu-card span-4" href="#features">
+              <div class="panel"><img class="frame__img" src="../screenshot-2-popup.jpg" alt="The popup listing upcoming deadlines" width="1280" height="800" loading="lazy"></div>
+              <span class="t-card">Deadlines and notifications</span>
+              <span class="t-small muted">A count on the icon and desktop notifications</span>
+            </a>
+            <a class="menu-card span-4" href="#features">
+              <div class="panel"><img class="frame__img" src="../screenshot-3-dark.jpg" alt="The Moodle dashboard in dark mode" width="1280" height="800" loading="lazy"></div>
+              <span class="t-card">Dark mode</span>
+              <span class="t-small muted">Dark colours on every Moodle page</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#more">More</a></div>
+      <div class="nav__item"><a class="nav__link" href="#privacy">Privacy</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">FAQ</a></div>
+      <div class="nav__item"><a class="nav__link" href="../" hreflang="ja" lang="ja">日本語</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="https://chromewebstore.google.com/detail/nbnefmjoeahdagcgcegcafenjfehnhla">Add to Chrome</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href="#faq"><span>Version 1.1.7</span><span class="muted">Chrome, Edge, Brave and Firefox</span></a>
+        <h1 id="hero-h">A browser extension that makes Waseda Moodle easier</h1>
+        <p class="hero__lead">See your timetable on the dashboard, and get a count on the icon and a notification when a deadline is close. When your session expires, it signs you back in. Free, with no ads.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="https://chromewebstore.google.com/detail/nbnefmjoeahdagcgcegcafenjfehnhla">Add to Chrome</a><a class="btn btn--secondary" href="https://addons.mozilla.org/en-US/firefox/addon/waseda-moodle-plus/">Add to Firefox</a><a class="btn btn--secondary" href="https://github.com/rindo48/waseda-moodle-plus">View the code on GitHub</a></div>
+      </div>
+      <div class="hero__window" data-fx="painterly-landscape" data-fx-seed="7" role="img" aria-label="The extension's popup: upcoming deadlines, with the time left and a notification for the selected one">
+        <div class="ly-piece w-win" aria-hidden="true">
+          <div class="w-win__bar"><img src="../icon-128.png" alt=""><b>Waseda Moodle Plus</b><span class="sp"></span><span>Upcoming deadlines</span><span class="w-win__badge">3</span></div>
+          <div class="w-win__body">
+            <div class="w-list">
+              <div class="w-list__h">Today and tomorrow</div>
+              <div class="w-row is-on" style="--c:#2759b0"><i></i><b>Assignment 10: Sorting</b><time>23:59</time><span>Programming Lab</span></div>
+              <div class="w-row" style="--c:#c2541b"><i></i><b>Quiz 9</b><time>22:00</time><span>Linear Algebra B</span></div>
+              <div class="w-row" style="--c:#1d7a46"><i></i><b>Reading Report 8</b><time>Tomorrow 17:00</time><span>English (Reading)</span></div>
+            </div>
+            <div class="w-open" data-ly-steps="900">
+              <div class="w-open__course">Programming Lab</div>
+              <h3>Assignment 10: Sorting</h3>
+              <dl data-step><dt>Due</dt><dd>Today 23:59</dd><dt>Left</dt><dd class="w-left">5 h 12 min</dd></dl>
+              <div class="w-note" data-step><img src="../icon-128.png" alt=""><span><b>Due in 6 hours</b>Programming Lab: “Assignment 10: Sorting”</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="timetable" aria-labelledby="timetable-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <h2 class="span-5" id="timetable-h">Your timetable and assignments on one screen</h2>
+        <p class="span-6 start-7 muted">It reads the day, period and room of each course from the syllabus and shows a timetable on the dashboard. This term's courses are listed on the left, each with its number of unsubmitted assignments. <a class="link" href="#features">See more features</a></p>
+      </div>
+      <div class="ui app fill" role="img" aria-label="The dashboard: this term's courses and their unsubmitted assignments on the left, a Monday-to-Friday timetable on the right" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" aria-hidden="true">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">Dashboard <i>/</i> <b>This term</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">Ctrl K</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on">By timetable<em>9</em></span>
+                <span class="ui-win__nav">By name</span>
+                <span class="ui-win__nav">By deadline</span>
+                <span class="ui-win__label">View</span>
+                <span class="ui-win__nav">New layout</span>
+                <span class="ui-win__nav">Dark mode</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Course</span><span>Day and period</span><span>Tasks</span><span>Room</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row"><span class="ui-avatar" data-c style="--c:#c2541b">L</span><span class="ui-win__who">Linear Algebra B</span><span class="ui-win__sub">Mon 2 · 1 quiz</span><span class="ui-win__st is-you">1 to do</span><span class="ui-win__age">52-101</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-c style="--c:#1d7a46">E</span><span class="ui-win__who">English Reading</span><span class="ui-win__sub">Tue 1 · 1 report</span><span class="ui-win__st is-you">1 to do</span><span class="ui-win__age">14-401</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-c style="--c:#2759b0">P</span><span class="ui-win__who">Programming Lab</span><span class="ui-win__sub">Tue 3–4 · 1 assignment</span><span class="ui-win__st is-you">1 to do</span><span class="ui-win__age">63-03</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-c style="--c:#0f7a86">C</span><span class="ui-win__who">Calculus B</span><span class="ui-win__sub">Wed 2</span><span class="ui-win__st is-done">Done</span><span class="ui-win__age">52-101</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-c style="--c:#5f6670">G</span><span class="ui-win__who">German II</span><span class="ui-win__sub">Wed 1 · Fri 1</span><span class="ui-win__st is-done">Done</span><span class="ui-win__age">14-305</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-c style="--c:#7a3fb0">P</span><span class="ui-win__who">Physics B</span><span class="ui-win__sub">Thu 1 · 1 report</span><span class="ui-win__st is-you">1 to do</span><span class="ui-win__age">56-103</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-c style="--c:#b3261e">I</span><span class="ui-win__who">Information Society</span><span class="ui-win__sub">Fri 3</span><span class="ui-win__st is-done">Done</span><span class="ui-win__age">15-02</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-c style="--c:#8c1d2b">S</span><span class="ui-win__who">Intro to Statistics</span><span class="ui-win__sub">Mon 4 · 1 quiz</span><span class="ui-win__st is-you">1 to do</span><span class="ui-win__age">53-201</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-c style="--c:#555c66">B</span><span class="ui-win__who">Basic Physics B</span><span class="ui-win__sub">Thu 2</span><span class="ui-win__st is-done">Done</span><span class="ui-win__age">57-201</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open">
+          <div class="tt" aria-hidden="true">
+            <div class="tt__head"><b>2026 Winter quarter</b><span>5 to do</span></div>
+            <div class="tt__grid">
+              <span class="d"></span><span class="d">Mon</span><span class="d">Tue</span><span class="d">Wed</span><span class="d">Thu</span><span class="d">Fri</span>
+              <span class="p">1</span><span class="e"></span><span class="c" style="--c:#1d7a46"><b>Eng R</b><span>14-401</span><em>1</em></span><span class="c" style="--c:#5f6670"><b>Ger II</b><span>14-305</span></span><span class="c" style="--c:#7a3fb0"><b>Phys B</b><span>56-103</span><em>1</em></span><span class="c" style="--c:#5f6670"><b>Ger II</b><span>14-305</span></span>
+              <span class="p">2</span><span class="c" style="--c:#c2541b"><b>Lin Alg</b><span>52-101</span><em>1</em></span><span class="e"></span><span class="c" style="--c:#0f7a86"><b>Calc B</b><span>52-101</span></span><span class="c" style="--c:#555c66"><b>BPhys</b><span>57-201</span></span><span class="e"></span>
+              <span class="p">3</span><span class="e"></span><span class="c" style="--c:#2759b0"><b>Prog</b><span>63-03</span><em>1</em></span><span class="e"></span><span class="e"></span><span class="c" style="--c:#b3261e"><b>Info</b><span>15-02</span></span>
+              <span class="p">4</span><span class="c" style="--c:#8c1d2b"><b>Stats</b><span>53-201</span><em>1</em></span><span class="c" style="--c:#2759b0"><b>Prog</b><span>63-03</span></span><span class="e"></span><span class="e"></span><span class="e"></span>
+              <span class="p">5</span><span class="e"></span><span class="e"></span><span class="e"></span><span class="e"></span><span class="e"></span>
+              <span class="p">6</span><span class="e"></span><span class="e"></span><span class="e"></span><span class="e"></span><span class="e"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features" style="--h: 2; --hm: 2" data-moment="pinned-chapters" aria-labelledby="features-h">
+    <div class="wrap mo-pc__grid">
+      <div class="mo-pc__text">
+        <h2 id="features-h">Three features that save you time every day</h2>
+        <ol class="mo-pc__steps">
+          <li class="mo-pc__step">
+            <h3>A count on the icon, and a notification before each deadline</h3>
+            <p>Every 30 minutes it checks your assignments and quizzes and shows how many are due soon on the icon. A desktop notification arrives before each deadline.</p>
+            <figure class="mo-pc__visual"><img src="../screenshot-2-popup.jpg" alt="The popup listing upcoming deadlines" width="1280" height="800"></figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>Signs you back in when your session expires</h3>
+            <p>It signs in with your saved ID and password and takes you back to the page you were opening. The password is encrypted and kept in your browser.</p>
+            <figure class="mo-pc__visual"><img src="../screenshot-4-options.jpg" alt="The settings page, with automatic sign-in and a switch for each feature" width="1280" height="800"></figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>Dark mode for late-night study</h3>
+            <p>Every Moodle page gets dark colours. It can also follow your computer's setting and switch between day and night by itself.</p>
+            <figure class="mo-pc__visual"><img src="../screenshot-3-dark.jpg" alt="The Moodle dashboard in dark mode" width="1280" height="800"></figure>
+          </li>
+        </ol>
+      </div>
+      <div class="mo-pc__visuals frame"></div>
+    </div>
+  </section>
+
+  <section class="section g2 ground-surface" id="more" aria-labelledby="more-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="more-h">It fixes the small annoyances too. <span class="muted">Turn each one on or off in the settings.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Keep the quiz timer on screen</h3>
+            <p>The time left stays in the top right corner as you scroll.</p>
+            <div class="panel"><div class="pc" aria-hidden="true">
+              <div class="pc__bar">Quiz 9<span class="sp"></span>Question 8 / 10</div>
+              <div class="pc__body">
+                <div class="pc__timer"><span>Time left</span><b>04:37</b></div>
+                <div class="pc__q">Question 8<br><span>Find all eigenvalues of the following matrix.</span></div>
+              </div>
+            </div></div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>Find courses and deadlines with Ctrl+K</h3>
+            <p>From any page, type part of a name to jump there.</p>
+            <div class="panel"><div class="pc" aria-hidden="true">
+              <div class="pc__bar">Search courses, deadlines and pages<span class="sp"></span><span class="pc__kbd">Ctrl K</span></div>
+              <div class="pc__body">
+                <div class="pc__search">progr<span class="caret"></span></div>
+                <div class="pc__hit is-on"><span class="pc__dot" style="--c:#2759b0"></span>Programming Lab<small>Course</small></div>
+                <div class="pc__hit"><span class="pc__dot" style="--c:#2759b0"></span>Assignment 10: Sorting<small>Today 23:59</small></div>
+              </div>
+            </div></div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>Folders shown as a plain list of files</h3>
+          <p>Click a name and the PDF opens in a new tab.</p>
+          <div class="panel"><div class="pc" aria-hidden="true">
+            <div class="pc__bar">Week 9 lecture materials<span class="sp"></span>4 files</div>
+            <div class="pc__body">
+              <div class="pc__file"><span class="pc__kind" style="--c:#b3261e">PDF</span><span>Week9_lecture_notes_handout.pdf</span><small>Save</small></div>
+              <div class="pc__file"><span class="pc__kind" style="--c:#b3261e">PDF</span><span>Week9_lecture_notes_annotated.pdf</span><small>Save</small></div>
+              <div class="pc__file"><span class="pc__kind" style="--c:#c2541b">PPTX</span><span>Slides_week9.pptx</span><small>Save</small></div>
+              <div class="pc__file"><span class="pc__kind" style="--c:#2759b0">DOCX</span><span>Exercises.docx</span><small>Save</small></div>
+            </div>
+          </div></div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>Checks your session before you submit</h3>
+          <p>It checks right before you submit, so you never lose what you wrote.</p>
+          <div class="panel"><div class="pc" aria-hidden="true">
+            <div class="pc__bar">Report: Simple harmonic motion<span class="sp"></span>Submit</div>
+            <div class="pc__body">
+              <div class="pc__warn"><b>Your session has expired</b>Sign in again in another tab before you submit. What you typed stays on this page.</div>
+              <div class="pc__btns"><span>Sign in again</span><span>Close</span></div>
+            </div>
+          </div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="privacy" aria-labelledby="privacy-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 stack-5">
+          <h2 id="privacy-h">Your data never leaves your browser</h2>
+          <p class="t-lead">Your timetable, settings and sign-in details are stored only in the browser on your computer. There is no developer server, and no ads or analytics.</p>
+          <ul class="stack-3">
+            <li>Your password is stored encrypted with AES-GCM</li>
+            <li>It only talks to Waseda University and the Microsoft sign-in page</li>
+            <li>All the source code is on GitHub</li>
+          </ul>
+          <a class="link" href="https://github.com/rindo48/waseda-moodle-plus/blob/main/PRIVACY.md">Read the privacy policy</a>
+        </div>
+        <div class="frame frame--split frame--lit span-6 start-7" role="img" aria-label="Where the extension connects: only Waseda University's sites and the Microsoft sign-in page, never a developer server or ads">
+          <div class="stage stage--fade-br">
+            <div class="net" aria-hidden="true">
+              <div class="net__bar">Connects to</div>
+              <div class="net__row"><code>*.waseda.jp</code><span>Moodle, syllabus, university sign-in</span><em>Yes</em></div>
+              <div class="net__row"><code>login.microsoftonline.com</code><span>Waseda University sign-in page</span><em>Yes</em></div>
+              <div class="net__row net__row--no"><code>Developer server</code><span>There is none</span><em>No</em></div>
+              <div class="net__row net__row--no"><code>Ads and analytics</code><span>None included</span><em>No</em></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">Questions</h2>
+          <p class="muted">For other questions or bug reports, open an issue on GitHub.</p>
+          <a class="link" href="https://github.com/rindo48/waseda-moodle-plus/issues">Ask on GitHub</a>
+          <ul class="browsers" aria-label="Supported browsers">
+            <li><img data-icon="chrome" src="../assets/icons/chrome.svg" alt="" width="40" height="40">Chrome</li>
+            <li><img data-icon="microsoft-edge" src="../assets/icons/microsoft-edge.svg" alt="" width="40" height="40">Edge</li>
+            <li><img data-icon="brave" src="../assets/icons/brave.svg" alt="" width="40" height="40">Brave</li>
+            <li><img data-icon="firefox" src="../assets/icons/firefox.svg" alt="" width="40" height="40">Firefox</li>
+          </ul>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Is this an official Waseda University tool?</h3><p>No. It is an unofficial extension made by a student and is not affiliated with Waseda University.</p></div>
+          <div class="faq__item"><h3>Does it cost anything?</h3><p>No. There are no ads, and every feature is free.</p></div>
+          <div class="faq__item"><h3>Does it work in Firefox?</h3><p>Yes. On Firefox 128 or later, install it from <a class="link" href="https://addons.mozilla.org/en-US/firefox/addon/waseda-moodle-plus/">Firefox Add-ons</a>, Mozilla's store.</p></div>
+          <div class="faq__item"><h3>Chrome says the extension is not trusted</h3><p>Chrome shows this for every recently published extension. Click “Continue to install” to add it.</p></div>
+          <div class="faq__item"><h3>Does automatic sign-in always work?</h3><p>Not when multi-factor authentication is required. Turn it off on shared computers.</p></div>
+          <div class="faq__item"><h3>Does it work on a phone?</h3><p>No. It works in Chrome, Edge and Brave on a computer, and in Firefox 128 or later.</p></div>
+          <div class="faq__item"><h3>Is it available in English?</h3><p>Yes. The extension follows your browser's language and is available in English, Japanese, Simplified Chinese, Traditional Chinese and Korean. The screenshots on this page show the Japanese version.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Try it in Chrome</h2>
+        <p class="t-small muted">It's free. Edge and Brave can install it from the same page. For Firefox, use <a class="link" href="https://addons.mozilla.org/en-US/firefox/addon/waseda-moodle-plus/">Firefox Add-ons</a>.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="https://chromewebstore.google.com/detail/nbnefmjoeahdagcgcegcafenjfehnhla">Add to Chrome<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><img src="../icon-128.png" alt="" width="28" height="28">Waseda Moodle Plus</a>
+          <p class="footer__lede">An unofficial browser extension that makes Waseda University's Moodle (wsdmoodle.waseda.jp) easier to use.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Features</h3><ul><li><a href="#timetable">Timetable</a></li><li><a href="#features">Deadlines</a></li><li><a href="#more">Small fixes</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Trust</h3><ul><li><a href="#privacy">Privacy</a></li><li><a href="#faq">Questions</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>GitHub</h3><ul><li><a href="https://github.com/rindo48/waseda-moodle-plus">Source code</a></li><li><a href="https://github.com/rindo48/waseda-moodle-plus/releases">Releases</a></li><li><a href="https://github.com/rindo48/waseda-moodle-plus/issues">Report a bug</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Policy</h3><ul><li><a href="https://github.com/rindo48/waseda-moodle-plus/blob/main/PRIVACY.md">Privacy</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Waseda Moodle Plus · Not an official Waseda University tool · Product names and logos are trademarks of their owners</span>
+        <div class="socials"><a href="../" hreflang="ja" lang="ja" style="white-space:nowrap">日本語</a></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Get it">
+  <a class="btn btn--primary" href="https://chromewebstore.google.com/detail/nbnefmjoeahdagcgcegcafenjfehnhla">Add to Chrome</a>
+</nav>
+
+<script type="module" src="../assets/system.js"></script>
+<script type="module" src="../assets/motion/motion.js"></script>
+<script type="module" src="../assets/layout/layout.js"></script>
+</body>
+</html>

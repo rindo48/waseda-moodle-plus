@@ -3,7 +3,12 @@
 (async () => {
     const WMP = globalThis.WMP;
     const settings = await WMP.getSettings();
-    if (settings.autoLoginEnabled) return;
+    // 自動ログインがオンでも、使えるパスワードが保存されていなければ出す
+    // （設定画面のスイッチだけを入れた・暗号化の鍵が消えてパスワードを捨てた、など。そのままだと自動ログインもされない）
+    if (settings.autoLoginEnabled) {
+        const summary = await chrome.runtime.sendMessage({ type: "getLoginInfoSummary" }).catch(() => null);
+        if (summary?.ok && summary.result.hasPassword) return;
+    }
 
     const CHECKBOX_ID = "wmp-auto-login-checkbox";
 

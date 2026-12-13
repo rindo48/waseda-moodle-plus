@@ -5,11 +5,15 @@
 (() => {
     const WMP = globalThis.WMP;
 
-    WMP.initLoginHint = (settings) => {
-        if (settings.autoLoginEnabled) return;
-        if (document.getElementById("wmp-login-hint")) return;
+    WMP.initLoginHint = async (settings) => {
         const providers = document.querySelector(".login-identityproviders");
         if (!providers) return;
+        // 自動ログインがオンでも、使えるパスワードが保存されていなければ出す（login-checkbox.js と同じ）
+        if (settings.autoLoginEnabled) {
+            const summary = await WMP.send("getLoginInfoSummary").catch(() => null);
+            if (summary?.hasPassword) return;
+        }
+        if (document.getElementById("wmp-login-hint")) return;
 
         const box = WMP.el(
             "div",

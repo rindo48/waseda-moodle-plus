@@ -13,8 +13,8 @@
     }
     const path = location.pathname;
 
-    // ログイン画面: 自動ログインがオフなら、設定する入口を出す（Microsoft の画面が出ないとチェックボックスを見られないため）
-    if (path === "/login/index.php") WMP.initLoginHint(settings);
+    // ログイン画面: 自動ログインを使える状態でなければ、設定する入口を出す（Microsoft の画面が出ないとチェックボックスを見られないため）
+    if (path === "/login/index.php") WMP.initLoginHint(settings).catch(() => {});
 
     // 新デザイン: 上のタブの代わりに左のメニューと検索を置く（全ページ）
     if (isNewDesign) {

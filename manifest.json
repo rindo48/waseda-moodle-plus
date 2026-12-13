@@ -71,7 +71,8 @@
                 "content/login-hint.js",
                 "content/main.js",
                 "content/a11y-bridge.js",
-                "content/fab-stack.js"
+                "content/fab-stack.js",
+                "content/preload-likely.js"
             ],
             "css": [
                 "styles/components.css"

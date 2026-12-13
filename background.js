@@ -156,6 +156,8 @@ onSettingsChanged((_settings, changedKeys) => {
     if (changedKeys.some((k) => BADGE_KEYS.includes(k))) updateBadge();
     if (changedKeys.includes("updateCheckEnabled")) checkForUpdate(_settings);
     if (changedKeys.includes("language")) relabel();
+    // 「よく開く科目を先に読み込む」を切ったら、数えていた科目を開いた回数も消す（content/preload-likely.js）
+    if (changedKeys.includes("preloadLikelyCourses") && !_settings.preloadLikelyCourses) chrome.storage.local.remove("courseVisits");
 });
 
 /** 言語が変わったら、右クリックメニューとアイコンの説明を作り直す */

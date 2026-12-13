@@ -190,6 +190,8 @@
 
   /* features: small working pieces of the extension on each card's panel */
   #more .panel { --p-h: 300px; }
+  /* 固定する枠を節いっぱいに伸ばさない（moment.css と同じ指定。古い moment.css がキャッシュに残っていても効くよう、ページにも書く） */
+  main #features[data-moment].is-live > .mo-pc__grid { flex: none; }
   .pc { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100% - 48px)); background: #fff; color: #15181c; border-radius: 12px; box-shadow: 0 0 0 1px rgb(21 24 28 / .08), 0 18px 36px -20px rgb(21 24 28 / .4); font: 400 14px/1.5 var(--font-text); overflow: hidden; }
   /* the four cards move (demo-cards.js) while they are on screen; the HTML itself is the still picture */
   .pc__view { position: relative; height: 196px; overflow: hidden; }

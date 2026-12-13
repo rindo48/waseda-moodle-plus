@@ -190,7 +190,55 @@
 
   /* features: small working pieces of the extension on each card's panel */
   #more .panel { --p-h: 300px; }
-  .pc { position: absolute; left: 50%; top: 48px; transform: translateX(-50%); width: min(360px, calc(100% - 48px)); background: #fff; color: #15181c; border-radius: 12px; box-shadow: 0 0 0 1px rgb(21 24 28 / .08), 0 18px 36px -20px rgb(21 24 28 / .4); font: 400 14px/1.5 var(--font-text); overflow: hidden; }
+  .pc { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100% - 48px)); background: #fff; color: #15181c; border-radius: 12px; box-shadow: 0 0 0 1px rgb(21 24 28 / .08), 0 18px 36px -20px rgb(21 24 28 / .4); font: 400 14px/1.5 var(--font-text); overflow: hidden; }
+  /* the four cards move (demo-cards.js) while they are on screen; the HTML itself is the still picture */
+  .pc__view { position: relative; height: 196px; overflow: hidden; }
+  .pc__scroll { display: grid; gap: 8px; padding: 14px; }
+  .pc--quiz .pc__scroll { animation: pc-scroll 9s linear infinite; animation-play-state: paused; }
+  .pc--quiz.is-live .pc__scroll { animation-play-state: running; }
+  @keyframes pc-scroll { from { transform: translateY(0); } to { transform: translateY(calc(-50% - 4px)); } }
+  .pc--quiz .pc__timer { position: absolute; right: 12px; bottom: 12px; display: grid; gap: 2px; padding: 8px 14px; border-radius: 12px; background: rgb(20 20 24 / .86); color: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / .3); }
+  .pc--quiz .pc__timer span { font-size: 11px; color: rgb(255 255 255 / .75); }
+  .pc--quiz .pc__timer b { font: 500 24px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+  .pc__kbd { transition: background-color 120ms ease, transform 120ms ease; }
+  .pc__kbd.is-press { background: #f5e5e7; transform: translateY(1px); }
+  .pc__search { transition: border-color 200ms ease, box-shadow 200ms ease; }
+  .pc--search.is-live .pc__search { border-color: #8c1d2b; box-shadow: 0 0 0 3px rgb(140 29 43 / .12); }
+  .pc--search.is-empty .pc__search { border-color: #d4d8dd; box-shadow: none; }
+  .pc--search.is-empty .pc__search::before { content: attr(data-ph); color: #8a919a; }
+  .pc--search.is-empty .pc__search .caret { display: none; }
+  .pc__search .caret { animation: pc-blink 1s steps(1) infinite; }
+  @keyframes pc-blink { 50% { opacity: 0; } }
+  .pc__hit { transition: background-color 200ms ease, opacity 220ms ease, transform 220ms ease; }
+  .pc--search.is-live .pc__hit:not(.is-shown) { opacity: 0; transform: translateY(4px); }
+  .pc--search.is-live .pc__hit.is-on:not(.is-go) { background: #f5e5e7; }
+  .pc--search.is-live .pc__hit:not(.is-on) { background: none; }
+  .pc--search .pc__hit.is-go { background: #8c1d2b; color: #fff; }
+  .pc--search .pc__hit.is-go small { color: rgb(255 255 255 / .8); }
+  .pc__file { transition: opacity 220ms ease, transform 220ms ease, background-color 160ms ease; border-radius: 6px; }
+  .pc--files.is-live .pc__file:not(.is-shown) { opacity: 0; transform: translateX(-6px); }
+  .pc__file > span:nth-child(2) { flex: 1 1 0; }
+  .pc__file .pc__open { display: none; flex: none; color: #2759b0; font-size: 12px; font-style: normal; white-space: nowrap; }
+  .pc__file.is-hover { background: #f2f5fb; }
+  .pc__file.is-hover > span:nth-child(2) { color: #2759b0; text-decoration: underline; }
+  .pc__file.is-hover .pc__open { display: inline; }
+  .pc__answer { margin: 14px 14px 10px; height: 92px; padding: 10px 12px; border: 1px solid #d4d8dd; border-radius: 8px; color: #15181c; font-size: 13px; }
+  .pc__answer .caret { display: inline-block; width: 1px; height: 14px; margin-left: 1px; vertical-align: -2px; background: #15181c; animation: pc-blink 1s steps(1) infinite; }
+  .pc__form .pc__btns { justify-content: flex-end; padding: 0 14px; }
+  .pc__submit { transition: transform 120ms ease, opacity 200ms ease; }
+  .pc__submit.is-press { transform: scale(.95); }
+  .pc__submit.is-busy { opacity: .7; }
+  .pc__dialog { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; background: rgb(21 24 28 / .32); transition: opacity 240ms ease; }
+  .pc__dialog > div { width: 100%; padding: 12px 14px; border-radius: 10px; background: #fff; box-shadow: 0 12px 28px -8px rgb(21 24 28 / .45); transition: transform 280ms cubic-bezier(.2, .7, .2, 1); }
+  .pc__dialog b { display: block; font-weight: 500; }
+  .pc__dialog p { margin: 2px 0 10px; color: #555c66; font-size: 12px; line-height: 1.5; }
+  .pc__dialog .pc__btns { flex-wrap: wrap; gap: 6px; }
+  .pc__dialog .pc__btns { gap: 4px; }
+  .pc__dialog .pc__btns span { height: 26px; padding: 0 8px; font-size: 11px; }
+  .pc__dialog .pc__btns span:last-child { margin-left: auto; }
+  .pc--submit.is-live:not(.is-dialog) .pc__dialog { opacity: 0; }
+  .pc--submit.is-live:not(.is-dialog) .pc__dialog > div { transform: translateY(8px) scale(.98); }
+  @media (prefers-reduced-motion: reduce) { .pc--quiz .pc__scroll, .pc__search .caret, .pc__answer .caret { animation: none; } }
   .pc__bar { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-bottom: 1px solid #e6e8eb; color: #555c66; font-size: 13px; }
   .pc__bar .sp { flex: 1; }
   .pc__kbd { font: 500 12px/1 var(--font-mono); padding: 4px 6px; border: 1px solid #d4d8dd; border-radius: 4px; color: #555c66; }
@@ -216,7 +264,7 @@
   .pc__btns span + span { background: #eceef1; color: #15181c; }
   @media (min-width: 1024px) and (max-width: 1279px) { #more .panel { --p-h: 270px; } }
   @media (min-width: 640px) and (max-width: 1023px) { #more .panel { --p-h: 380px; } main > #features[data-moment]:not(.is-live) { height: 100svh; min-height: 0; } #features:not(.is-live) .mo-pc__visual > img { max-height: 20svh; } }
-  @media (max-width: 639px) { #more .panel { --p-h: 190px; } .pc { top: 24px; } .pc__q, .pc__hit + .pc__hit, .pc__file:nth-child(n+3), .pc__btns { display: none; } }
+  @media (max-width: 639px) { #more .panel { --p-h: 250px; } .pc { width: calc(100% - 32px); } }
 
   /* a phone: the three steps at rest fill exactly two screens */
   @media (max-width: 639px) { main > #features[data-moment]:not(.is-live) { height: calc(2 * 100lvh); min-height: 0; } #features .mo-pc__visual > img { aspect-ratio: 5 / 4; max-height: none; object-position: left top; } }
@@ -272,7 +320,7 @@
       </div>
       <div class="nav__item"><a class="nav__link" href="#more">設定</a></div>
       <div class="nav__item"><a class="nav__link" href="#privacy">データ</a></div>
-      <div class="nav__item"><a class="nav__link" href="#faq">質問</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">FAQ</a></div>
       <div class="nav__item"><a class="nav__link" href="en/" hreflang="en" lang="en">English</a></div>
     </nav>
     <div class="nav__actions">
@@ -381,17 +429,17 @@
         <ol class="mo-pc__steps">
           <li class="mo-pc__step">
             <h3>締切をアイコンの数字と通知で知らせる</h3>
-            <p>30 分ごとに課題と小テストを読み直し、締切が近いものの数をアイコンに出します。締切の前にはデスクトップ通知が届きます。</p>
+            <p>30 分ごとに課題と小テストを確認し、締切が近いものの数をアイコンに表示します。締切の前にはデスクトップ通知でお知らせします。</p>
             <figure class="mo-pc__visual"><img src="screenshot-2-popup.jpg" alt="締切が近い課題の一覧を出したポップアップ" width="1280" height="800"></figure>
           </li>
           <li class="mo-pc__step">
-            <h3>ログインが切れても自動で入り直す</h3>
-            <p>保存した ID とパスワードで入り直し、開こうとしていたページに戻ります。パスワードはブラウザの中で暗号化して保存します。</p>
+            <h3>ログインが切れても自動で再ログイン</h3>
+            <p>保存した ID とパスワードでログインし直し、開こうとしていたページに戻ります。パスワードは暗号化してブラウザの中に保存します。</p>
             <figure class="mo-pc__visual"><img src="screenshot-4-options.jpg" alt="自動ログインと各機能のオン・オフを並べた設定画面" width="1280" height="800"></figure>
           </li>
           <li class="mo-pc__step">
             <h3>夜に読みやすいダークモード</h3>
-            <p>Moodle のすべてのページを暗い配色にします。パソコンの設定に合わせて、昼と夜で自動で切り替えることもできます。</p>
+            <p>Moodle のすべてのページを暗い配色で表示します。パソコンのダークモードの設定に合わせて、自動で切り替えることもできます。</p>
             <figure class="mo-pc__visual"><img src="screenshot-3-dark.jpg" alt="ダークモードで表示した Moodle のダッシュボード" width="1280" height="800"></figure>
           </li>
         </ol>
@@ -404,29 +452,26 @@
     <div class="wrap">
       <div class="group">
         <div class="section-head">
-          <h2 id="more-h">小さな不便も直します。 <span class="muted">設定画面で一つずつオンとオフを選べます。</span></h2>
+          <h2 id="more-h">細かな不便も解消します。<br><span class="muted">どれも設定画面で<span style="white-space:nowrap">オン・オフ</span>できます。</span></h2>
         </div>
         <div class="grid">
           <article class="card card--row card--open span-6">
-            <h3>小テストの残り時間を画面に固定する</h3>
-            <p>スクロールしても、残り時間が画面の右上に残ります。</p>
-            <div class="panel"><div class="pc" aria-hidden="true">
+            <h3>小テストの残り時間を常に表示する</h3>
+            <p>スクロールしても、残り時間が画面の右下に表示されたままです。</p>
+            <div class="panel"><div class="pc pc--quiz" data-demo="quiz" aria-hidden="true">
               <div class="pc__bar">小テスト 第9回<span class="sp"></span>問題 8 / 10</div>
-              <div class="pc__body">
-                <div class="pc__timer"><span>残り時間</span><b>04:37</b></div>
-                <div class="pc__q">問 8<br><span>次の行列の固有値をすべて求めよ。</span></div>
-              </div>
+              <div class="pc__view"><div class="pc__scroll"><div class="pc__q">問 7<br><span>次の行列の行列式を求めよ。</span></div><div class="pc__q">問 8<br><span>次の行列の固有値をすべて求めよ。</span></div><div class="pc__q">問 9<br><span>固有値 2 に対する固有ベクトルを一つ求めよ。</span></div><div class="pc__q">問 10<br><span>この行列を対角化せよ。</span></div><div class="pc__q">問 7<br><span>次の行列の行列式を求めよ。</span></div><div class="pc__q">問 8<br><span>次の行列の固有値をすべて求めよ。</span></div><div class="pc__q">問 9<br><span>固有値 2 に対する固有ベクトルを一つ求めよ。</span></div><div class="pc__q">問 10<br><span>この行列を対角化せよ。</span></div></div>
+                <div class="pc__timer"><span>残り時間</span><b>04:37</b></div></div>
             </div></div>
           </article>
           <article class="card card--row card--open span-6">
             <h3>科目と締切を Ctrl+K で探す</h3>
-            <p>どのページからでも、名前の一部を打てば移れます。</p>
-            <div class="panel"><div class="pc" aria-hidden="true">
+            <p>どのページからでも、名前の一部を入力するだけで移動できます。</p>
+            <div class="panel"><div class="pc pc--search" data-demo="search" aria-hidden="true">
               <div class="pc__bar">科目・締切・ページを探す<span class="sp"></span><span class="pc__kbd">Ctrl K</span></div>
               <div class="pc__body">
-                <div class="pc__search">ぷろぐ<span class="caret"></span></div>
-                <div class="pc__hit is-on"><span class="pc__dot" style="--c:#2759b0"></span>プログラミング演習<small>科目</small></div>
-                <div class="pc__hit"><span class="pc__dot" style="--c:#2759b0"></span>第10回 課題（ソート）<small>今日 23:59</small></div>
+                <div class="pc__search" data-ph="科目や課題の名前を入力" data-steps="ぷ|ぷろ|ぷろぐ"><span class="pc__typed">ぷろぐ</span><span class="caret"></span></div>
+                <div class="pc__hit is-on"><span class="pc__dot" style="--c:#2759b0"></span>プログラミング演習<small>科目</small></div><div class="pc__hit"><span class="pc__dot" style="--c:#2759b0"></span>第10回 課題（ソート）<small>今日 23:59</small></div>
               </div>
             </div></div>
           </article>
@@ -434,26 +479,22 @@
       </div>
       <div class="grid">
         <article class="card card--row card--open span-6">
-          <h3>フォルダの資料をファイルの一覧で出す</h3>
-          <p>名前を押すと、PDF が別のタブで開きます。</p>
-          <div class="panel"><div class="pc" aria-hidden="true">
+          <h3>フォルダの中身をファイルの一覧で表示する</h3>
+          <p>ファイル名をクリックすると、PDF が別のタブで開きます。</p>
+          <div class="panel"><div class="pc pc--files" data-demo="files" aria-hidden="true">
             <div class="pc__bar">第9回 講義資料<span class="sp"></span>4 個のファイル</div>
-            <div class="pc__body">
-              <div class="pc__file"><span class="pc__kind" style="--c:#b3261e">PDF</span><span>第9回 講義ノート_配布用.pdf</span><small>保存</small></div>
-              <div class="pc__file"><span class="pc__kind" style="--c:#b3261e">PDF</span><span>第9回 講義ノート_記入済.pdf</span><small>保存</small></div>
-              <div class="pc__file"><span class="pc__kind" style="--c:#c2541b">PPTX</span><span>スライド_第9回.pptx</span><small>保存</small></div>
-              <div class="pc__file"><span class="pc__kind" style="--c:#2759b0">DOCX</span><span>演習問題.docx</span><small>保存</small></div>
-            </div>
+            <div class="pc__body"><div class="pc__file"><span class="pc__kind" style="--c:#b3261e">PDF</span><span>第9回 講義ノート_配布用.pdf</span><em class="pc__open">別のタブで開く ↗</em><small>保存</small></div><div class="pc__file"><span class="pc__kind" style="--c:#b3261e">PDF</span><span>第9回 講義ノート_記入済.pdf</span><em class="pc__open">別のタブで開く ↗</em><small>保存</small></div><div class="pc__file"><span class="pc__kind" style="--c:#c2541b">PPTX</span><span>スライド_第9回.pptx</span><em class="pc__open">別のタブで開く ↗</em><small>保存</small></div><div class="pc__file"><span class="pc__kind" style="--c:#2759b0">DOCX</span><span>演習問題.docx</span><em class="pc__open">別のタブで開く ↗</em><small>保存</small></div></div>
           </div></div>
         </article>
         <article class="card card--row card--open span-6">
-          <h3>提出の前にログイン切れを確かめる</h3>
-          <p>提出の直前に確かめるので、書いた答えが消えません。</p>
-          <div class="panel"><div class="pc" aria-hidden="true">
+          <h3>提出の前にログイン切れを確認する</h3>
+          <p>送信の直前に確認するので、書いた内容を失わずに済みます。</p>
+          <div class="panel"><div class="pc pc--submit is-dialog" data-demo="submit" aria-hidden="true">
             <div class="pc__bar">レポート：単振動<span class="sp"></span>提出</div>
-            <div class="pc__body">
-              <div class="pc__warn"><b>ログインが切れています</b>提出の前に、別のタブでログインし直してください。入力した内容はこのページに残ります。</div>
-              <div class="pc__btns"><span>ログインし直す</span><span>閉じる</span></div>
+            <div class="pc__view pc__form">
+              <div class="pc__answer">単振動の周期は、ばね定数 k と質量 m から T = 2π√(m/k) と求められる。<span class="caret"></span></div>
+              <div class="pc__btns"><span class="pc__submit" data-busy="確認中…">提出する</span></div>
+              <div class="pc__dialog"><div><b>セッションが切れています</b><p>このまま送信すると、入力内容が失われる可能性があります。</p><div class="pc__btns"><span>別のタブでログイン</span><span>このまま送信する</span><span>閉じる</span></div></div></div>
             </div>
           </div></div>
         </article>
@@ -520,7 +561,7 @@
   <div class="wrap">
     <div class="closing__cta close--type">
       <div class="section-head">
-        <h2 id="close-h">Chrome に入れて試す</h2>
+        <h2 id="close-h">Chrome に追加して使ってみる</h2>
         <p class="t-small muted">無料です。Edge や Brave でも同じページから入れられます。Firefox は <a class="link" href="https://addons.mozilla.org/ja/firefox/addon/waseda-moodle-plus/">Firefox Add-ons</a> から。</p>
       </div>
       <a class="btn btn--primary btn--xl btn--wide" href="https://chromewebstore.google.com/detail/nbnefmjoeahdagcgcegcafenjfehnhla">Chrome に追加<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
@@ -531,13 +572,13 @@
           <a class="nav__logo" href="#top"><img src="icon-128.png" alt="" width="28" height="28">Waseda Moodle Plus</a>
           <p class="footer__lede">早稲田大学の Moodle（wsdmoodle.waseda.jp）を使いやすくする、非公式のブラウザ拡張機能です。</p>
         </div>
-        <div class="span-2 footer__col"><h3>機能</h3><ul><li><a href="#timetable">時間割</a></li><li><a href="#features">締切と通知</a></li><li><a href="#more">細かな改善</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>安心して使う</h3><ul><li><a href="#privacy">データの扱い</a></li><li><a href="#faq">よくある質問</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>機能</h3><ul><li><a href="#timetable">時間割</a></li><li><a href="#features">締切と通知</a></li><li><a href="#more">細かな便利機能</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>安全性</h3><ul><li><a href="#privacy">データの扱い</a></li><li><a href="#faq">よくある質問</a></li></ul></div>
         <div class="span-2 footer__col"><h3>GitHub</h3><ul><li><a href="https://github.com/rindo48/waseda-moodle-plus">ソースコード</a></li><li><a href="https://github.com/rindo48/waseda-moodle-plus/releases">リリース</a></li><li><a href="https://github.com/rindo48/waseda-moodle-plus/issues">不具合の報告</a></li></ul></div>
         <div class="span-2 footer__col"><h3>ポリシー</h3><ul><li><a href="https://github.com/rindo48/waseda-moodle-plus/blob/main/PRIVACY.md">プライバシー</a></li></ul></div>
       </div>
       <div class="footer__legal">
-        <span>&copy; 2026 Waseda Moodle Plus · 早稲田大学の公式ツールではありません · 製品名とロゴはそれぞれの所有者の商標です</span>
+        <span>&copy; 2026 Waseda Moodle Plus · 早稲田大学の公式ツールではありません · ページ内の画面の一部は説明のためのイメージです · 製品名とロゴはそれぞれの所有者の商標です</span>
         <div class="socials"><a href="en/" hreflang="en" lang="en" style="white-space:nowrap">English</a></div>
       </div>
     </div>
@@ -551,5 +592,6 @@
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
+<script src="demo-cards.js" defer></script>
 </body>
 </html>

@@ -264,7 +264,55 @@
 
   /* features: small working pieces of the extension on each card's panel */
   #more .panel { --p-h: 300px; }
-  .pc { position: absolute; left: 50%; top: 48px; transform: translateX(-50%); width: min(360px, calc(100% - 48px)); background: #fff; color: #15181c; border-radius: 12px; box-shadow: 0 0 0 1px rgb(21 24 28 / .08), 0 18px 36px -20px rgb(21 24 28 / .4); font: 400 14px/1.5 var(--font-text); overflow: hidden; }
+  .pc { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100% - 48px)); background: #fff; color: #15181c; border-radius: 12px; box-shadow: 0 0 0 1px rgb(21 24 28 / .08), 0 18px 36px -20px rgb(21 24 28 / .4); font: 400 14px/1.5 var(--font-text); overflow: hidden; }
+  /* the four cards move (demo-cards.js) while they are on screen; the HTML itself is the still picture */
+  .pc__view { position: relative; height: 196px; overflow: hidden; }
+  .pc__scroll { display: grid; gap: 8px; padding: 14px; }
+  .pc--quiz .pc__scroll { animation: pc-scroll 9s linear infinite; animation-play-state: paused; }
+  .pc--quiz.is-live .pc__scroll { animation-play-state: running; }
+  @keyframes pc-scroll { from { transform: translateY(0); } to { transform: translateY(calc(-50% - 4px)); } }
+  .pc--quiz .pc__timer { position: absolute; right: 12px; bottom: 12px; display: grid; gap: 2px; padding: 8px 14px; border-radius: 12px; background: rgb(20 20 24 / .86); color: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / .3); }
+  .pc--quiz .pc__timer span { font-size: 11px; color: rgb(255 255 255 / .75); }
+  .pc--quiz .pc__timer b { font: 500 24px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+  .pc__kbd { transition: background-color 120ms ease, transform 120ms ease; }
+  .pc__kbd.is-press { background: #f5e5e7; transform: translateY(1px); }
+  .pc__search { transition: border-color 200ms ease, box-shadow 200ms ease; }
+  .pc--search.is-live .pc__search { border-color: #8c1d2b; box-shadow: 0 0 0 3px rgb(140 29 43 / .12); }
+  .pc--search.is-empty .pc__search { border-color: #d4d8dd; box-shadow: none; }
+  .pc--search.is-empty .pc__search::before { content: attr(data-ph); color: #8a919a; }
+  .pc--search.is-empty .pc__search .caret { display: none; }
+  .pc__search .caret { animation: pc-blink 1s steps(1) infinite; }
+  @keyframes pc-blink { 50% { opacity: 0; } }
+  .pc__hit { transition: background-color 200ms ease, opacity 220ms ease, transform 220ms ease; }
+  .pc--search.is-live .pc__hit:not(.is-shown) { opacity: 0; transform: translateY(4px); }
+  .pc--search.is-live .pc__hit.is-on:not(.is-go) { background: #f5e5e7; }
+  .pc--search.is-live .pc__hit:not(.is-on) { background: none; }
+  .pc--search .pc__hit.is-go { background: #8c1d2b; color: #fff; }
+  .pc--search .pc__hit.is-go small { color: rgb(255 255 255 / .8); }
+  .pc__file { transition: opacity 220ms ease, transform 220ms ease, background-color 160ms ease; border-radius: 6px; }
+  .pc--files.is-live .pc__file:not(.is-shown) { opacity: 0; transform: translateX(-6px); }
+  .pc__file > span:nth-child(2) { flex: 1 1 0; }
+  .pc__file .pc__open { display: none; flex: none; color: #2759b0; font-size: 12px; font-style: normal; white-space: nowrap; }
+  .pc__file.is-hover { background: #f2f5fb; }
+  .pc__file.is-hover > span:nth-child(2) { color: #2759b0; text-decoration: underline; }
+  .pc__file.is-hover .pc__open { display: inline; }
+  .pc__answer { margin: 14px 14px 10px; height: 92px; padding: 10px 12px; border: 1px solid #d4d8dd; border-radius: 8px; color: #15181c; font-size: 13px; }
+  .pc__answer .caret { display: inline-block; width: 1px; height: 14px; margin-left: 1px; vertical-align: -2px; background: #15181c; animation: pc-blink 1s steps(1) infinite; }
+  .pc__form .pc__btns { justify-content: flex-end; padding: 0 14px; }
+  .pc__submit { transition: transform 120ms ease, opacity 200ms ease; }
+  .pc__submit.is-press { transform: scale(.95); }
+  .pc__submit.is-busy { opacity: .7; }
+  .pc__dialog { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; background: rgb(21 24 28 / .32); transition: opacity 240ms ease; }
+  .pc__dialog > div { width: 100%; padding: 12px 14px; border-radius: 10px; background: #fff; box-shadow: 0 12px 28px -8px rgb(21 24 28 / .45); transition: transform 280ms cubic-bezier(.2, .7, .2, 1); }
+  .pc__dialog b { display: block; font-weight: 500; }
+  .pc__dialog p { margin: 2px 0 10px; color: #555c66; font-size: 12px; line-height: 1.5; }
+  .pc__dialog .pc__btns { flex-wrap: wrap; gap: 6px; }
+  .pc__dialog .pc__btns { gap: 4px; }
+  .pc__dialog .pc__btns span { height: 26px; padding: 0 8px; font-size: 11px; }
+  .pc__dialog .pc__btns span:last-child { margin-left: auto; }
+  .pc--submit.is-live:not(.is-dialog) .pc__dialog { opacity: 0; }
+  .pc--submit.is-live:not(.is-dialog) .pc__dialog > div { transform: translateY(8px) scale(.98); }
+  @media (prefers-reduced-motion: reduce) { .pc--quiz .pc__scroll, .pc__search .caret, .pc__answer .caret { animation: none; } }
   .pc__bar { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-bottom: 1px solid #e6e8eb; color: #555c66; font-size: 13px; }
   .pc__bar .sp { flex: 1; }
   .pc__kbd { font: 500 12px/1 var(--font-mono); padding: 4px 6px; border: 1px solid #d4d8dd; border-radius: 4px; color: #555c66; }
@@ -290,7 +338,7 @@
   .pc__btns span + span { background: #eceef1; color: #15181c; }
   @media (min-width: 1024px) and (max-width: 1279px) { #more .panel { --p-h: 270px; } }
   @media (min-width: 640px) and (max-width: 1023px) { #more .panel { --p-h: 380px; } main > #features[data-moment]:not(.is-live) { height: 100svh; min-height: 0; } #features:not(.is-live) .mo-pc__visual > img { max-height: 20svh; } }
-  @media (max-width: 639px) { #more .panel { --p-h: 190px; } .pc { top: 24px; } .pc__q, .pc__hit + .pc__hit, .pc__file:nth-child(n+3), .pc__btns { display: none; } }
+  @media (max-width: 639px) { #more .panel { --p-h: 250px; } .pc { width: calc(100% - 32px); } }
 
   /* a phone: the three steps at rest fill exactly two screens */
   @media (max-width: 639px) { main > #features[data-moment]:not(.is-live) { height: calc(2 * 100lvh); min-height: 0; } #features .mo-pc__visual > img { aspect-ratio: 5 / 4; max-height: none; object-position: left top; } }
@@ -483,24 +531,21 @@
         <div class="grid">
           <article class="card card--row card--open span-6">
             <h3>Keep the quiz timer on screen</h3>
-            <p>The time left stays in the top right corner as you scroll.</p>
-            <div class="panel"><div class="pc" aria-hidden="true">
+            <p>The time left stays in the bottom right corner as you scroll.</p>
+            <div class="panel"><div class="pc pc--quiz" data-demo="quiz" aria-hidden="true">
               <div class="pc__bar">Quiz 9<span class="sp"></span>Question 8 / 10</div>
-              <div class="pc__body">
-                <div class="pc__timer"><span>Time left</span><b>04:37</b></div>
-                <div class="pc__q">Question 8<br><span>Find all eigenvalues of the following matrix.</span></div>
-              </div>
+              <div class="pc__view"><div class="pc__scroll"><div class="pc__q">Question 7<br><span>Find the determinant of the following matrix.</span></div><div class="pc__q">Question 8<br><span>Find all eigenvalues of the following matrix.</span></div><div class="pc__q">Question 9<br><span>Find an eigenvector for the eigenvalue 2.</span></div><div class="pc__q">Question 10<br><span>Diagonalize this matrix.</span></div><div class="pc__q">Question 7<br><span>Find the determinant of the following matrix.</span></div><div class="pc__q">Question 8<br><span>Find all eigenvalues of the following matrix.</span></div><div class="pc__q">Question 9<br><span>Find an eigenvector for the eigenvalue 2.</span></div><div class="pc__q">Question 10<br><span>Diagonalize this matrix.</span></div></div>
+                <div class="pc__timer"><span>Time left</span><b>04:37</b></div></div>
             </div></div>
           </article>
           <article class="card card--row card--open span-6">
             <h3>Find courses and deadlines with Ctrl+K</h3>
             <p>From any page, type part of a name to jump there.</p>
-            <div class="panel"><div class="pc" aria-hidden="true">
+            <div class="panel"><div class="pc pc--search" data-demo="search" aria-hidden="true">
               <div class="pc__bar">Search courses, deadlines and pages<span class="sp"></span><span class="pc__kbd">Ctrl K</span></div>
               <div class="pc__body">
-                <div class="pc__search">progr<span class="caret"></span></div>
-                <div class="pc__hit is-on"><span class="pc__dot" style="--c:#2759b0"></span>Programming Lab<small>Course</small></div>
-                <div class="pc__hit"><span class="pc__dot" style="--c:#2759b0"></span>Assignment 10: Sorting<small>Today 23:59</small></div>
+                <div class="pc__search" data-ph="Type a course or assignment name" data-steps="p|pr|pro|prog|progr"><span class="pc__typed">progr</span><span class="caret"></span></div>
+                <div class="pc__hit is-on"><span class="pc__dot" style="--c:#2759b0"></span>Programming Lab<small>Course</small></div><div class="pc__hit"><span class="pc__dot" style="--c:#2759b0"></span>Assignment 10: Sorting<small>Today 23:59</small></div>
               </div>
             </div></div>
           </article>
@@ -510,24 +555,20 @@
         <article class="card card--row card--open span-6">
           <h3>Folders shown as a plain list of files</h3>
           <p>Click a name and the PDF opens in a new tab.</p>
-          <div class="panel"><div class="pc" aria-hidden="true">
+          <div class="panel"><div class="pc pc--files" data-demo="files" aria-hidden="true">
             <div class="pc__bar">Week 9 lecture materials<span class="sp"></span>4 files</div>
-            <div class="pc__body">
-              <div class="pc__file"><span class="pc__kind" style="--c:#b3261e">PDF</span><span>Week9_lecture_notes_handout.pdf</span><small>Save</small></div>
-              <div class="pc__file"><span class="pc__kind" style="--c:#b3261e">PDF</span><span>Week9_lecture_notes_annotated.pdf</span><small>Save</small></div>
-              <div class="pc__file"><span class="pc__kind" style="--c:#c2541b">PPTX</span><span>Slides_week9.pptx</span><small>Save</small></div>
-              <div class="pc__file"><span class="pc__kind" style="--c:#2759b0">DOCX</span><span>Exercises.docx</span><small>Save</small></div>
-            </div>
+            <div class="pc__body"><div class="pc__file"><span class="pc__kind" style="--c:#b3261e">PDF</span><span>Week9_lecture_notes_handout.pdf</span><em class="pc__open">Open in new tab ↗</em><small>Save</small></div><div class="pc__file"><span class="pc__kind" style="--c:#b3261e">PDF</span><span>Week9_lecture_notes_annotated.pdf</span><em class="pc__open">Open in new tab ↗</em><small>Save</small></div><div class="pc__file"><span class="pc__kind" style="--c:#c2541b">PPTX</span><span>Slides_week9.pptx</span><em class="pc__open">Open in new tab ↗</em><small>Save</small></div><div class="pc__file"><span class="pc__kind" style="--c:#2759b0">DOCX</span><span>Exercises.docx</span><em class="pc__open">Open in new tab ↗</em><small>Save</small></div></div>
           </div></div>
         </article>
         <article class="card card--row card--open span-6">
           <h3>Checks your session before you submit</h3>
           <p>It checks right before you submit, so you never lose what you wrote.</p>
-          <div class="panel"><div class="pc" aria-hidden="true">
+          <div class="panel"><div class="pc pc--submit is-dialog" data-demo="submit" aria-hidden="true">
             <div class="pc__bar">Report: Simple harmonic motion<span class="sp"></span>Submit</div>
-            <div class="pc__body">
-              <div class="pc__warn"><b>Your session has expired</b>Sign in again in another tab before you submit. What you typed stays on this page.</div>
-              <div class="pc__btns"><span>Sign in again</span><span>Close</span></div>
+            <div class="pc__view pc__form">
+              <div class="pc__answer">The period of simple harmonic motion is T = 2π√(m/k), where k is the spring constant and m the mass.<span class="caret"></span></div>
+              <div class="pc__btns"><span class="pc__submit" data-busy="Checking…">Submit</span></div>
+              <div class="pc__dialog"><div><b>Your session has expired</b><p>If you submit now, what you entered may be lost.</p><div class="pc__btns"><span>Sign in in another tab</span><span>Submit anyway</span><span>Close</span></div></div></div>
             </div>
           </div></div>
         </article>
@@ -612,7 +653,7 @@
         <div class="span-2 footer__col"><h3>Policy</h3><ul><li><a href="https://github.com/rindo48/waseda-moodle-plus/blob/main/PRIVACY.md">Privacy</a></li></ul></div>
       </div>
       <div class="footer__legal">
-        <span>&copy; 2026 Waseda Moodle Plus · Not an official Waseda University tool · Product names and logos are trademarks of their owners</span>
+        <span>&copy; 2026 Waseda Moodle Plus · Not an official Waseda University tool · Some screens on this page are illustrations · Product names and logos are trademarks of their owners</span>
         <div class="socials"><a href="../" hreflang="ja" lang="ja" style="white-space:nowrap">日本語</a></div>
       </div>
     </div>
@@ -626,5 +667,6 @@
 <script type="module" src="../assets/system.js"></script>
 <script type="module" src="../assets/motion/motion.js"></script>
 <script type="module" src="../assets/layout/layout.js"></script>
+<script src="../demo-cards.js" defer></script>
 </body>
 </html>

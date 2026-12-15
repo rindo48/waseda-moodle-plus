@@ -170,4 +170,6 @@ chrome.storage.onChanged.addListener((changes, area) => {
     if (area === "local" && changes[LOGIN_INFO_KEY]) syncFeatures();
     // Moodle の言語設定を変えたとき（content が lib/i18n.js で覚える）
     if (area === "local" && changes.moodleLang) relabel();
+    // 締切を裏で取り直したとき（古いキャッシュを先に返している）にも、バッジの数を合わせる
+    if (area === "local" && changes.timelineCache?.newValue) updateBadge();
 });

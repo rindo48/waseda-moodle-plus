@@ -117,7 +117,23 @@ export async function touchSession(sessionKey) {
 /** 取得中のもの（同じキーへの同時の呼び出しは、1回の取得を待って結果を分け合う） */
 const inFlight = new Map();
 
-function withCache(key, ttlMs, force, fetcher) {
+/**
+ * キャッシュが古ければ取り直す。
+ * stale: true なら、古いキャッシュがあるときはそれをすぐ返し（stale: true を付ける）、取り直しは裏で行う。
+ * 取り直した結果は chrome.storage に書くので、画面は WMP.onCacheUpdated で受け取って描き直す。
+ */
+async function withCache(key, ttlMs, force, fetcher, { stale = false } = {}) {
+    if (stale && !force) {
+        const { [key]: cache } = await chrome.storage.local.get(key);
+        if (cache && Date.now() - cache.timestamp >= ttlMs) {
+            refreshCache(key, ttlMs, false, fetcher).catch(() => {});
+            return { value: cache.value, cached: true, stale: true, timestamp: cache.timestamp };
+        }
+    }
+    return refreshCache(key, ttlMs, force, fetcher);
+}
+
+function refreshCache(key, ttlMs, force, fetcher) {
     const running = inFlight.get(key);
     if (running) return running;
     const promise = withCacheOnce(key, ttlMs, force, fetcher).finally(() => inFlight.delete(key));
@@ -141,13 +157,13 @@ async function withCacheOnce(key, ttlMs, force, fetcher) {
 }
 
 export async function clearCaches() {
-    await chrome.storage.local.remove(["timelineCache", "coursesCache", DESCRIPTION_DUE_CACHE]);
+    await chrome.storage.local.remove(["timelineCache", "coursesCache", DESCRIPTION_DUE_CACHE, DESCRIPTION_DUE_ITEMS]);
     await clearSessionKeyCache();
 }
 
 // ===== タイムライン（課題など） =====
 
-async function fetchActionEvents(timesortfrom) {
+async function fetchActionEvents(timesortfrom, { forceScan = false } = {}) {
     const LIMIT = 50;
     const events = [];
     for (;;) {
@@ -160,14 +176,11 @@ async function fetchActionEvents(timesortfrom) {
         events.push(...data.events);
         if (data.events.length < LIMIT) break;
     }
-    const result = await dropCompleted(events.map(slimEvent));
-    try {
-        result.push(...(await fetchDescriptionDueAssignments(result, timesortfrom)));
-    } catch (e) {
-        // 読めなくても、Moodle の締切だけで一覧は出す
-        console.error("fetchDescriptionDueAssignments failed", e);
-    }
-    return result;
+    const moodleEvents = await dropCompleted(events.map(slimEvent));
+    // 説明文から読んだ期限は、前に探した結果を使う（探し直すと科目の数だけページを開くので、待たずに裏で行う）
+    const { [DESCRIPTION_DUE_ITEMS]: found } = await chrome.storage.local.get(DESCRIPTION_DUE_ITEMS);
+    if (forceScan || !found || Date.now() - found.at >= DESCRIPTION_SCAN_INTERVAL) scanDescriptionDue(moodleEvents, timesortfrom);
+    return [...moodleEvents, ...mergeableDescriptionItems(moodleEvents, found?.items ?? [], timesortfrom)];
 }
 
 /** 活動の URL（view.php?id=…）から cmid を取り出す */
@@ -215,6 +228,41 @@ async function dropCompleted(events) {
 
 /** 説明文の期限から作った項目の eventtype */
 export const DESCRIPTION_DUE_EVENT = "wmpdescriptiondue";
+/** 最後に探した結果 { at, items }（締切を取り直すたびに探すと遅いので、間を空けて裏で探す） */
+const DESCRIPTION_DUE_ITEMS = "descriptionDueItems";
+const DESCRIPTION_SCAN_INTERVAL = 30 * 60 * 1000;
+/** 同時に開く課題一覧のページの数 */
+const DESCRIPTION_SCAN_CONCURRENCY = 4;
+
+/** 探した項目のうち、Moodle の締切に出ていないもの・期限が範囲内のものを、今の時刻で作り直して返す */
+function mergeableDescriptionItems(moodleEvents, items, from) {
+    const known = new Set(moodleEvents.filter((e) => e.id > 0).map(cmidOf).filter(Boolean));
+    const now = Date.now();
+    return items
+        .filter((e) => !known.has(String(-e.id)) && (e.noDue || e.timesort >= from))
+        .map((e) => (e.noDue ? e : { ...e, overdue: e.timesort * 1000 < now }));
+}
+
+let scanning = null;
+/** 説明文から期限を探し直し、締切のキャッシュの該当部分を差し替える（待たない） */
+function scanDescriptionDue(moodleEvents, from) {
+    if (scanning) return;
+    scanning = (async () => {
+        try {
+            const items = await fetchDescriptionDueAssignments(moodleEvents, from);
+            await chrome.storage.local.set({ [DESCRIPTION_DUE_ITEMS]: { at: Date.now(), items } });
+            const { timelineCache: cache } = await chrome.storage.local.get("timelineCache");
+            if (!cache) return;
+            const base = cache.value.filter((e) => e.id > 0);
+            await chrome.storage.local.set({ timelineCache: { ...cache, value: [...base, ...mergeableDescriptionItems(base, items, from)] } });
+        } catch (e) {
+            // 読めなくても、Moodle の締切と前に探した結果で一覧は出す
+            console.error("scanDescriptionDue failed", e);
+        } finally {
+            scanning = null;
+        }
+    })();
+}
 const DESCRIPTION_DUE_CACHE = "descriptionDueCache";
 /** 課題ページを読み直す間隔（先生が説明文を直すことがあるため） */
 const DESCRIPTION_DUE_TTL = 12 * 60 * 60 * 1000;
@@ -246,12 +294,12 @@ async function fetchDescriptionDueAssignments(known, from) {
     const nextCache = {};
     const results = [];
 
-    for (const course of current) {
+    const scanCourse = async (course) => {
         let rows;
         try {
             rows = await parseHTML("assignOverview", await fetchPage(`${MOODLE_ORIGIN}/mod/assign/index.php?id=${encodeURIComponent(course.id)}`));
         } catch {
-            continue;
+            return;
         }
         for (const row of rows) {
             if (!row.cmid || knownCmids.has(row.cmid) || isSubmittedStatus(row.status)) continue;
@@ -283,7 +331,14 @@ async function fetchDescriptionDueAssignments(known, from) {
                 course: { id: Number(course.id), fullname: course.name },
             });
         }
-    }
+    };
+    // 科目ごとのページは数件ずつ並べて開く（rateLimit で開き始めの間隔は空ける）
+    const queue = [...current];
+    await Promise.all(
+        Array.from({ length: DESCRIPTION_SCAN_CONCURRENCY }, async () => {
+            while (queue.length > 0) await scanCourse(queue.shift());
+        })
+    );
     await chrome.storage.local.set({ [DESCRIPTION_DUE_CACHE]: nextCache });
     return results;
 }
@@ -325,7 +380,8 @@ function isExpectCompletion(e) {
 export async function getTimeline({ force = false, includeHidden = false } = {}) {
     const settings = await getSettings();
     const from = Math.floor((Date.now() - settings.timelineBackwardDays * DAY) / 1000);
-    const result = await withCache("timelineCache", 10 * 60 * 1000, force, () => fetchActionEvents(from));
+    // 古いキャッシュがあればすぐ返し、取り直しは裏で行う（取り直したら画面が WMP.onCacheUpdated で描き直す）
+    const result = await withCache("timelineCache", 10 * 60 * 1000, force, () => fetchActionEvents(from, { forceScan: force }), { stale: true });
 
     const until = Date.now() + settings.timelineForwardDays * DAY;
     const shown = (e) =>
@@ -386,7 +442,7 @@ function decodeEntities(text) {
 }
 
 export async function getCourses({ force = false } = {}) {
-    return withCache("coursesCache", 6 * 60 * 60 * 1000, force, fetchEnrolledCourses);
+    return withCache("coursesCache", 6 * 60 * 60 * 1000, force, fetchEnrolledCourses, { stale: true });
 }
 
 // ===== カレンダー（新デザインのカレンダー画面用） =====

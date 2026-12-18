@@ -94,14 +94,24 @@ globalThis.WMP.initNewShell = function initNewShell(initialSettings) {
     let events = [];
     let undated = []; // 期限が無い未提出の課題（締切の欄の下に出す）
 
-    async function load() {
-        const [c, t] = await Promise.allSettled([WMP.send("getCourses"), WMP.send("getTimeline")]);
-        courses = c.status === "fulfilled" ? c.value.value : [];
-        events = t.status === "fulfilled" ? t.value.value : [];
-        undated = t.status === "fulfilled" ? (t.value.undated ?? []) : [];
-        renderCourses();
-        renderDeadlineCount();
-        if (!panel.hidden) renderPanel();
+    // 科目と締切は、届いた方から描く（片方の取得が遅くても、もう片方を待たせない）
+    function load() {
+        const redraw = () => {
+            renderCourses();
+            renderDeadlineCount();
+            if (!panel.hidden) renderPanel();
+        };
+        WMP.send("getCourses").then(
+            (r) => (courses = r.value),
+            () => (courses = courses ?? [])
+        ).then(redraw);
+        WMP.send("getTimeline").then(
+            (r) => {
+                events = r.value;
+                undated = r.undated ?? [];
+            },
+            () => {}
+        ).then(redraw);
     }
 
     const DAY_ORDER = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "on_demand"];
@@ -548,6 +558,7 @@ globalThis.WMP.initNewShell = function initNewShell(initialSettings) {
     setCollapsed(localStorage.getItem("wmpRailCollapsed") === "1");
     renderCourses();
     load();
+    WMP.onCacheUpdated(() => load());
 
     WMP.onSettingsChanged((next) => {
         settings = next;

@@ -13,6 +13,15 @@
     }
     const path = location.pathname;
 
+    // ログイン画面: 自動ログインを使える状態でなければ、設定する入口を出す（Microsoft の画面が出ないとチェックボックスを見られないため）
+    if (path === "/login/index.php") WMP.initLoginHint(settings).catch(() => {});
+
+    // 締切に出る活動のページ（提出した後の画面を含む）を開いたら、締切を取り直してもらう。
+    // 受験中・入力中の画面では取り直さない（提出の前に取った古い結果で、提出した後の取り直しがまとめられてしまうため）
+    const activity = path.match(/^\/mod\/(assign|quiz|questionnaire|feedback|choice|lesson|workshop|h5pactivity|scorm|forum|data)\/[^/]+\.php$/);
+    const answering = /^\/mod\/quiz\/(attempt|summary)\.php$/.test(path) || new URLSearchParams(location.search).get("action") === "editsubmission";
+    if (activity && !answering && settings.timelineEnabled) WMP.send("activityVisited").catch(() => {});
+
     // 新デザイン: 上のタブの代わりに左のメニューと検索を置く（全ページ）
     if (isNewDesign) {
         try {

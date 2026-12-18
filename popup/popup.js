@@ -142,4 +142,5 @@
 
     search.focus();
     load(false);
+    WMP.onCacheUpdated((changed) => changed.includes("timeline") && load(false));
 })();

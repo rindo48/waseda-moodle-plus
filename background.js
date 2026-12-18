@@ -5,7 +5,7 @@ import "./lib/defaults.js";
 import "./lib/i18n.js";
 import "./lib/i18n-en.js";
 import "./lib/syllabus-info.js";
-import { clearCaches, getCalendarMonth, getCourses, getSessionKey, getTimeline, setSessionKeyCache, touchSession } from "./bg/moodle.js";
+import { clearCaches, getCalendarMonth, getCourses, getSessionKey, getTimeline, refreshTimelineAfterActivity, setSessionKeyCache, touchSession } from "./bg/moodle.js";
 import { loginToMoodle, fetchSessionKeyFromPage, getLoginInfo } from "./bg/login.js";
 import { getLoginInfoSummary, migratePlainPassword, saveLoginInfo } from "./bg/credentials.js";
 import { collectSyllabusInformation, getCollectProgress } from "./bg/syllabus.js";
@@ -24,7 +24,10 @@ const handlers = {
     getCourses: (p) => getCourses(p ?? {}),
     getCalendarMonth: (p) => getCalendarMonth(p),
     /** Moodle のページ（コンテンツスクリプト）からは設定画面を直接開けないので、代わりに開く */
-    openOptions: () => chrome.runtime.openOptionsPage(),
+    openOptions: (p) =>
+        p?.section
+            ? chrome.tabs.create({ url: chrome.runtime.getURL(`options/options.html#${encodeURIComponent(p.section)}`) })
+            : chrome.runtime.openOptionsPage(),
     /** MyWaseda などを、ログインを済ませるページ経由で開く */
     openLauncher: ({ target }) => {
         if (!LAUNCH_TARGETS.includes(target)) throw new Error(globalThis.WMP.t("開けないページです"));
@@ -79,6 +82,10 @@ const handlers = {
     },
     getCollectProgress: () => getCollectProgress(),
     clearCaches: () => clearCaches(),
+    /** 小テスト・課題などのページを開いたとき: 締切を取り直す（待たずに返す） */
+    activityVisited: () => {
+        refreshTimelineAfterActivity().catch(() => {});
+    },
     updateBadge: (p) => updateBadge(p ?? {}),
     syncFeatures: () => syncFeatures(),
     prepareLaunch: ({ target }) => prepareLaunch(target),
@@ -153,6 +160,8 @@ onSettingsChanged((_settings, changedKeys) => {
     if (changedKeys.some((k) => BADGE_KEYS.includes(k))) updateBadge();
     if (changedKeys.includes("updateCheckEnabled")) checkForUpdate(_settings);
     if (changedKeys.includes("language")) relabel();
+    // 「よく開く科目を先に読み込む」を切ったら、数えていた科目を開いた回数も消す（content/preload-likely.js）
+    if (changedKeys.includes("preloadLikelyCourses") && !_settings.preloadLikelyCourses) chrome.storage.local.remove("courseVisits");
 });
 
 /** 言語が変わったら、右クリックメニューとアイコンの説明を作り直す */
@@ -165,4 +174,6 @@ chrome.storage.onChanged.addListener((changes, area) => {
     if (area === "local" && changes[LOGIN_INFO_KEY]) syncFeatures();
     // Moodle の言語設定を変えたとき（content が lib/i18n.js で覚える）
     if (area === "local" && changes.moodleLang) relabel();
+    // 締切を裏で取り直したとき（古いキャッシュを先に返している）にも、バッジの数を合わせる
+    if (area === "local" && changes.timelineCache?.newValue) updateBadge();
 });

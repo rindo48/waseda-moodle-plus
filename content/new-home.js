@@ -38,11 +38,16 @@ globalThis.WMP.initNewHome = async function initNewHome(initialSettings) {
         render();
     });
 
-    async function load() {
-        const [c, t] = await Promise.allSettled([WMP.send("getCourses"), WMP.send("getTimeline")]);
-        courses = c.status === "fulfilled" ? c.value.value : [];
-        events = t.status === "fulfilled" ? t.value.value : [];
-        render();
+    // 科目と締切は、届いた方から描く（片方の取得が遅くても、もう片方を待たせない）
+    function load() {
+        WMP.send("getCourses").then(
+            (r) => (courses = r.value),
+            () => (courses = courses ?? [])
+        ).then(render);
+        WMP.send("getTimeline").then(
+            (r) => (events = r.value),
+            () => {}
+        ).then(render);
     }
 
     // ===== 今日の授業 =====
@@ -271,6 +276,7 @@ globalThis.WMP.initNewHome = async function initNewHome(initialSettings) {
 
     render();
     load();
+    WMP.onCacheUpdated(() => load());
 
     // 時限が変わったら表示を更新する
     const nowKey = () => {

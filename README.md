@@ -29,7 +29,13 @@ Chrome の「保護強化機能」をオンにしていると、インストー�
 
 ## インストール（Firefox 128 以降）
 
+### Firefox Add-ons から入れる（おすすめ）
+
+[Firefox Add-ons](https://addons.mozilla.org/ja/firefox/addon/waseda-moodle-plus/)を開き、「Firefox へ追加」を押します。ストア版は自動で更新されます。
+
 ### ずっと使う（署名済みの .xpi）
+
+ストアを使わずに入れる方法です。
 
 1. このページの右側の「Releases」から、最新版の `waseda-moodle-plus-x.y.z.xpi` をダウンロードする
 2. ダウンロードした `.xpi` を Firefox のウィンドウにドラッグする（または `about:addons` の歯車 →「ファイルからアドオンをインストール」で選ぶ）
@@ -44,9 +50,9 @@ Mozilla の署名を受けているので、Firefox を再起動しても外れ�
 
 この方法は Firefox を再起動すると外れます。
 
-### 署名済みの .xpi を作る（開発者向け）
+### Firefox Add-ons に出す・署名済みの .xpi を作る（開発者向け）
 
-`manifest.json` の `version` を上げてコミットしてから、Git Bash で `bash scripts/sign-firefox.sh` を実行します。addons.mozilla.org の API キー（JWT 発行者と秘密鍵）を `~/.amo-keys` に置いておく必要があります（書き方はスクリプトの先頭を参照。リポジトリには入れないこと）。ストアには載らない「非公開」の署名で、できた `.xpi` は `dist/` に出ます。
+`manifest.json` の `version` を上げてコミットしてから、Git Bash で `bash scripts/sign-firefox.sh` を実行すると、Firefox Add-ons（ストア）に新しい版として出します。ストアに載せずに署名済みの `.xpi` だけがほしいときは `bash scripts/sign-firefox.sh unlisted` です。addons.mozilla.org の API キー（JWT 発行者と秘密鍵）を `~/.amo-keys` に置いておく必要があります（書き方はスクリプトの先頭を参照。リポジトリには入れないこと）。署名済みの `.xpi` を受け取れたときは `dist/` に出ます。
 
 ## 更新のしかた
 
@@ -82,8 +88,9 @@ Mozilla の署名を受けているので、Firefox を再起動しても外れ�
 
 ### Firefox
 
+- Firefox Add-ons から入れている場合：自動で更新されます
 - 署名済みの `.xpi` で入れている場合：新しい版の `.xpi` を同じ手順で入れると、上書きで更新されます（設定はそのまま残ります）
-- 一時的に読み込んでいる場合：署名済みの `.xpi` を入れるのがおすすめです（[ずっと使う](#ずっと使う署名済みの-xpi)）
+- 一時的に読み込んでいる場合：署名済みの `.xpi` を入れるのがおすすめです（[Firefox Add-ons から入れる](#firefox-add-ons-から入れるおすすめ)）
 
 ## 設定・データの保存場所
 

@@ -1185,3 +1185,23 @@ body:has(#page.drawers.show-drawer-right) {
     box-shadow: var(--wmp-fab-shadow);
     font-size: 20px;
 }
+
+/* Moodle のログイン画面: 自動ログインを設定する入口 */
+.wmp-login-hint {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--wmp-border);
+    border-radius: var(--wmp-r-ctl, 8px);
+    background: var(--wmp-surface);
+    color: var(--wmp-text);
+    font: 400 13px/1.5 var(--wmp-font);
+    text-align: left;
+}
+.wmp-login-hint-text {
+    flex: 1 1 16em;
+    margin: 0;
+}

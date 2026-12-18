@@ -81,6 +81,41 @@ async function submitMicrosoftLogin(msConfig) {
     });
 }
 
+function hasIdpForm(page) {
+    return page.forms.some((f) => f.action === WASEDA_IDP_URL);
+}
+
+/** 「サインインの状態を維持しますか?」に答えて先へ進む */
+async function submitKmsi(msConfig) {
+    return postFormAndParse(new URL(msConfig.urlPost || "/kmsi", "https://login.microsoftonline.com").href, {
+        LoginOptions: "3",
+        type: "28",
+        ctx: msConfig.sCtx,
+        hpgrequestid: msConfig.sessionId,
+        flowToken: msConfig.sFT,
+        canary: msConfig.canary,
+        i19: "1000",
+    });
+}
+
+/**
+ * Microsoft のサインインが止まった理由（画面の種類 pgid とエラーの番号から）。
+ * 番号は Microsoft Entra の AADSTS エラーコード。
+ */
+function microsoftStopReason(pgid, code) {
+    const t = globalThis.WMP.t;
+    if (["50126", "50034", "50056", "50196"].includes(code))
+        return t("Microsoft のサインインで、ID またはパスワードが違うと言われました。設定画面で ID（〜@akane.waseda.jp などのメールアドレス）とパスワードを入れ直してください。");
+    if (["50053", "50057"].includes(code)) return t("Microsoft のアカウントがロックされているか、無効になっています。手動でログインして確かめてください。");
+    if (["50055", "50144"].includes(code) || /ChangePassword/i.test(pgid ?? ""))
+        return t("Microsoft のパスワードの期限が切れています。手動でログインしてパスワードを変えたあと、設定画面で入れ直してください。");
+    if (["50074", "50076", "50079", "50158"].includes(code) || /TFA|Proof|Mfa/i.test(pgid ?? ""))
+        return t("Microsoft のサインインで、2段階認証（スマホでの承認やコードの入力）や、連絡先の登録を求められました。自動ログインでは通過できないので、手動でログインしてください。");
+    if (["53000", "53001", "53002", "53003", "530032"].includes(code))
+        return t("大学のアクセス制限で、この場所・端末からの Microsoft のサインインが止められました（VPN を使っていれば切ってください）。");
+    return t("Microsoft のサインインを自動で通過できませんでした。ID・パスワードを確認するか、手動でログインしてください。");
+}
+
 /**
  * ある URL を開いたときに出てくる SSO の画面を、サービス側のフォームが出るところまで進める。
  * Moodle 以外（成績照会・科目登録など）でも使う。
@@ -104,11 +139,14 @@ export async function walkSSO(startUrl, spAcsUrl) {
 
     if (page.msConfig) {
         page = await submitMicrosoftLogin(page.msConfig);
-        if (page.msConfig && !page.forms.some((f) => f.action === WASEDA_IDP_URL)) {
-            // まだ Microsoft の画面にいる = パスワード違いや多要素認証など
-            throw new Error(
-                globalThis.WMP.t("Microsoft のサインインを自動で通過できませんでした。ID・パスワードを確認するか、手動でログインしてください。")
-            );
+        // 「サインインの状態を維持しますか?」が出たら「いいえ」で進む（アカウントや場所によって出ることがある）
+        if (page.msConfig?.pgid === "KmsiInterrupt" && !hasIdpForm(page)) page = await submitKmsi(page.msConfig);
+        if (page.msConfig && !hasIdpForm(page)) {
+            // まだ Microsoft の画面にいる = パスワード違いや多要素認証など。画面の種類とエラーの番号から理由を出す
+            const { pgid, sErrorCode, iErrorCode } = page.msConfig;
+            const code = String(sErrorCode ?? iErrorCode ?? "");
+            console.warn("Microsoft sign-in stopped", { pgid, code });
+            throw new Error(`${microsoftStopReason(pgid, code)}${code || pgid ? `（${[pgid, code].filter(Boolean).join(" / ")}）` : ""}`);
         }
     }
 

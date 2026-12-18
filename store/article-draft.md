@@ -84,7 +84,7 @@ Moodle のすべてのページを暗い配色にします。パソコンの設�
 ## 入れ方
 
 - **Chrome・Edge・Brave**: [Chrome ウェブストア](https://chromewebstore.google.com/detail/nbnefmjoeahdagcgcegcafenjfehnhla)で「Chrome に追加」を押す
-- **Firefox**: ストアは審査中です。それまでは [GitHub の Releases](https://github.com/rindo48/waseda-moodle-plus/releases) から署名済みの .xpi を入れられます
+- **Firefox（128 以降）**: [Firefox Add-ons](https://addons.mozilla.org/ja/firefox/addon/waseda-moodle-plus/)で「Firefox へ追加」を押す
 
 Chrome の「保護強化機能」をオンにしていると、入れるときに「信頼できません」という注意が出ることがあります。公開して間もない拡張機能すべてに出るもので、「続行してインストール」で入ります。
 

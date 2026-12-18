@@ -301,4 +301,5 @@ globalThis.WMP.initNewMyCourses = async function initNewMyCourses(initialSetting
     renderBody();
     showOriginal(localStorage.getItem(ORIGINAL_KEY) === "1");
     load();
+    WMP.onCacheUpdated(() => load());
 };

@@ -710,6 +710,10 @@ globalThis.WMP.initDashboard = async function initDashboard(initialSettings) {
     renderTimeline();
     loadCourses();
     loadTimeline();
+    WMP.onCacheUpdated((changed) => {
+        if (changed.includes("courses")) loadCourses();
+        if (changed.includes("timeline")) loadTimeline();
+    });
 
     // 「今」の表示を更新する。描き直すと開いているメニューが閉じてしまうので、日付か時限が変わったときだけにする
     const nowKey = () => {

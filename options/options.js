@@ -472,6 +472,7 @@
             items: [
                 toggle("autoLoginEnabled", "自動ログイン", "ログインが必要なページを開いたとき、保存した ID・パスワードで自動的にログインします。MyWaseda・成績照会などもアイコンの右クリックメニューからログイン済みで開けます。"),
                 custom(loginInfoItem),
+                toggle("autoSessionExtension", "セッションを自動で延長", "Moodle のタブを開いている間、ログインが切れないようにします。"),
             ],
         },
         {
@@ -539,7 +540,6 @@
             title: "課題の提出",
             items: [
                 toggle("checkSessionBeforeSubmit", "提出前にセッションを確認", "小テスト・課題・フォーラムの送信前に、ログインが切れていないか確認します。切れていたら送信を止めて知らせます。"),
-                toggle("autoSessionExtension", "セッションを自動で延長", "Moodle のタブを開いている間、ログインが切れないようにします。"),
                 toggle("checkNotesOnSubmitting", "提出時の注意事項に自動でチェック", "課題提出画面で毎回チェックが必要な確認欄に、自動でチェックを入れます。"),
                 toggle("wordCounterEnabled", "文字数カウンター", "テキスト入力欄の下に文字数（英文なら単語数）を表示します。クリックで切り替えられます。"),
                 toggle("assignmentFilenameEnabled", "提出ファイルの名前を自動で変更", "課題提出ページでファイルをアップロードするとき、ファイル名を指定した形式に変えます。"),

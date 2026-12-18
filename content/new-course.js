@@ -562,22 +562,31 @@ globalThis.WMP.initNewCourse = async function initNewCourse(settings) {
 
     // ===== この科目の締切 =====
 
-    if (courseId && settings.timelineEnabled) {
+    const renderDeadlines = async () => {
         try {
             const { value } = await WMP.send("getTimeline");
             const mine = value.filter((e) => String(e.course?.id) === courseId && e.actionable !== false);
-            if (mine.length > 0) {
-                deadlines.replaceChildren(
-                    el(
-                        "section",
-                        { class: "wmp-card" },
-                        el("header", { class: "wmp-card-header" }, el("h2", { class: "wmp-card-title" }, WMP.t("この科目の締切（{count}件）", { count: mine.length }))),
-                        el("div", { class: "wmp-card-body" }, WMP.renderTimeline(mine, settings, { limit: 5 }))
-                    )
-                );
-            }
+            deadlines.replaceChildren(
+                ...(mine.length === 0
+                    ? []
+                    : [
+                          el(
+                              "section",
+                              { class: "wmp-card" },
+                              el("header", { class: "wmp-card-header" }, el("h2", { class: "wmp-card-title" }, WMP.t("この科目の締切（{count}件）", { count: mine.length }))),
+                              el("div", { class: "wmp-card-body" }, WMP.renderTimeline(mine, settings, { limit: 5 }))
+                          ),
+                      ])
+            );
         } catch {
             // 締切が取れなくても検索は使えるので何もしない
         }
+    };
+    if (courseId && settings.timelineEnabled) {
+        await renderDeadlines();
+        // 締切を取り直したら描き直す（提出した活動が消える）
+        WMP.onCacheUpdated((changed) => {
+            if (changed.includes("timeline")) renderDeadlines();
+        });
     }
 };

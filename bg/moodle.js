@@ -124,6 +124,8 @@ const inFlight = new Map();
  */
 async function withCache(key, ttlMs, force, fetcher, { stale = false } = {}) {
     if (stale && !force) {
+        // 取り直している最中なら、古いものではなくその結果を待つ（提出した直後に取り直しているときなど）
+        if (inFlight.has(key)) return inFlight.get(key);
         const { [key]: cache } = await chrome.storage.local.get(key);
         if (cache && Date.now() - cache.timestamp >= ttlMs) {
             refreshCache(key, ttlMs, false, fetcher).catch(() => {});
@@ -157,7 +159,7 @@ async function withCacheOnce(key, ttlMs, force, fetcher) {
 }
 
 export async function clearCaches() {
-    await chrome.storage.local.remove(["timelineCache", "coursesCache", DESCRIPTION_DUE_CACHE, DESCRIPTION_DUE_ITEMS]);
+    await chrome.storage.local.remove(["timelineCache", "coursesCache", DESCRIPTION_DUE_CACHE, DESCRIPTION_DUE_ITEMS, ANSWERED_KEY]);
     await clearSessionKeyCache();
 }
 
@@ -202,20 +204,83 @@ const COMPLETION_MODULES = ["questionnaire", "feedback", "choice"];
 
 async function dropCompleted(events) {
     const targets = events.filter((e) => COMPLETION_MODULES.includes(e.modulename) && e.course?.id && cmidOf(e));
-    if (targets.length === 0) return events;
     const done = new Set();
+    /** 活動完了の設定が無く、完了状態では回答したか分からない活動 */
+    const untracked = new Set();
     for (const courseid of new Set(targets.map((e) => e.course.id))) {
         try {
             const state = JSON.parse(await callMoodleAPI("core_courseformat_get_state", { courseid }));
             for (const cm of state.cm ?? []) {
                 // completionstate: 1 = 完了, 2 = 合格, 3 = 不合格（いずれも取り組み済み）。isoverallcomplete は Moodle 4.3 以降
                 if (cm.isoverallcomplete === true || cm.completionstate > 0) done.add(String(cm.id));
+                else if (cm.completionstate === undefined) untracked.add(String(cm.id));
             }
         } catch {
             // その科目の完了状態が読めなければ、外さずに残す
         }
     }
-    return events.filter((e) => !(COMPLETION_MODULES.includes(e.modulename) && done.has(cmidOf(e))));
+    // 活動完了の設定が無いアンケートは、ページの「すでに回答済みです」で判断する（回答済みは変わらないので覚えておく）
+    const answered = await answeredQuestionnaires(targets.filter((e) => e.modulename === "questionnaire" && untracked.has(cmidOf(e))));
+    for (const cmid of answered) done.add(cmid);
+    const kept = done.size === 0 ? events : events.filter((e) => !(COMPLETION_MODULES.includes(e.modulename) && done.has(cmidOf(e))));
+    // 開始と終了の両方が出ている活動は、開始の方を外す（開始の日時が過ぎると「期限切れ」に見えてしまうため）
+    const closing = new Set(kept.filter((e) => e.eventtype === "close").map((e) => `${e.modulename}:${cmidOf(e)}`));
+    return kept.filter((e) => !(e.eventtype === "open" && closing.has(`${e.modulename}:${cmidOf(e)}`)));
+}
+
+const ANSWERED_KEY = "answeredQuestionnaires";
+
+/**
+ * 回答済みのアンケートの cmid（一度回答済みと分かったものは聞き直さない）。
+ * 科目の「活動の概要」の API の「回答済み」の欄で見る。アンケートのページを開くと、
+ * Moodle がその科目の「最終アクセス」を更新して、マイコースの「最終アクセス順」が変わってしまうため。
+ */
+async function answeredQuestionnaires(events) {
+    const { [ANSWERED_KEY]: known = [] } = await chrome.storage.local.get(ANSWERED_KEY);
+    const answered = new Set(known);
+    const unknown = events.filter((e) => !answered.has(cmidOf(e)));
+    let changed = false;
+    for (const courseid of new Set(unknown.map((e) => e.course.id))) {
+        try {
+            for (const a of await activityOverview(courseid, "questionnaire")) {
+                // 回答済みは印（pix）、未回答は { value: false }
+                const responded = a.items.responded;
+                if (responded && (responded.pix || responded.value === true) && !answered.has(a.cmid)) {
+                    answered.add(a.cmid);
+                    changed = true;
+                }
+            }
+        } catch {
+            // 読めなければ残す
+        }
+    }
+    // 古いものから捨てて、増え続けないようにする
+    if (changed) await chrome.storage.local.set({ [ANSWERED_KEY]: [...answered].slice(-200) });
+    return answered;
+}
+
+/**
+ * 科目の「活動の概要」（Moodle 5.0 の /course/overview.php と同じ API）。
+ * ページを開かないので、科目の「最終アクセス」は変わらない。
+ * @returns {Promise<{ cmid: string, name: string, url: string, items: Record<string, any> }[]>}
+ *   items は列のキー（duedate・submissionstatus・responded など）→ その欄の中身（contentjson を読んだもの）
+ */
+async function activityOverview(courseid, modname) {
+    const data = await callMoodleAPI("core_courseformat_get_overview_information", { courseid, modname });
+    return (data.activities ?? []).map((a) => ({
+        cmid: String(a.cmid),
+        name: a.name,
+        url: a.url,
+        items: Object.fromEntries(
+            (a.items ?? []).map((i) => {
+                try {
+                    return [i.key, JSON.parse(i.contentjson)];
+                } catch {
+                    return [i.key, null];
+                }
+            })
+        ),
+    }));
 }
 
 // ===== Moodle で期限を設定していない課題 =====
@@ -224,14 +289,16 @@ async function dropCompleted(events) {
 // 「12月11日（金）13:00までに提出してください」とだけ書く先生もいるので、今の科目の課題一覧から
 // 未提出で Moodle の締切に出ていない課題を探し、説明文から期限を読み取れたものを締切に加える。
 // 期限がどこにも無い課題は「期限なし」（noDue: true、timesort: null）として別に返す。
-// 課題一覧・課題ページを開く API は通常のログインでは呼べないので、ページの HTML を読む。
+// 課題の一覧・期限・提出状況は「活動の概要」の API で読む（ページを開くと、Moodle が科目の「最終アクセス」を
+// 更新して、マイコースの「最終アクセス順」が巡回した順に変わってしまうため）。説明文だけは API が無いので
+// 課題のページを開くが、期限の無い未提出の課題だけ、1週間に1回にする。
 
 /** 説明文の期限から作った項目の eventtype */
 export const DESCRIPTION_DUE_EVENT = "wmpdescriptiondue";
 /** 最後に探した結果 { at, items }（締切を取り直すたびに探すと遅いので、間を空けて裏で探す） */
 const DESCRIPTION_DUE_ITEMS = "descriptionDueItems";
 const DESCRIPTION_SCAN_INTERVAL = 30 * 60 * 1000;
-/** 同時に開く課題一覧のページの数 */
+/** 同時に読む科目の数 */
 const DESCRIPTION_SCAN_CONCURRENCY = 4;
 
 /** 探した項目のうち、Moodle の締切に出ていないもの・期限が範囲内のものを、今の時刻で作り直して返す */
@@ -264,8 +331,11 @@ function scanDescriptionDue(moodleEvents, from) {
     })();
 }
 const DESCRIPTION_DUE_CACHE = "descriptionDueCache";
-/** 課題ページを読み直す間隔（先生が説明文を直すことがあるため） */
-const DESCRIPTION_DUE_TTL = 12 * 60 * 60 * 1000;
+/**
+ * 課題ページを読み直す間隔（先生が説明文を直すことがあるため）。
+ * 開くたびにその科目の「最終アクセス」が変わるので、長めにする
+ */
+const DESCRIPTION_DUE_TTL = 7 * DAY;
 
 /** 提出ステータスの文が「提出済み」か（「下書き（未提出）」は未提出として扱う） */
 function isSubmittedStatus(status) {
@@ -297,17 +367,21 @@ async function fetchDescriptionDueAssignments(known, from) {
     const scanCourse = async (course) => {
         let rows;
         try {
-            rows = await parseHTML("assignOverview", await fetchPage(`${MOODLE_ORIGIN}/mod/assign/index.php?id=${encodeURIComponent(course.id)}`));
+            rows = await activityOverview(course.id, "assign");
         } catch {
             return;
         }
-        for (const row of rows) {
-            if (!row.cmid || knownCmids.has(row.cmid) || isSubmittedStatus(row.status)) continue;
+        for (const a of rows) {
+            // 提出ステータスの欄が無い（先生として見ている など）課題は対象にしない
+            const status = a.items.submissionstatus;
+            if (!status || knownCmids.has(a.cmid) || isSubmittedStatus(String(status.value ?? status.content ?? ""))) continue;
+            // Moodle で期限が設定されている課題（期限が過ぎて締切に出ていないもの など）は、説明文を見ない
+            if (a.items.duedate?.timestamp) continue;
+            const row = { cmid: a.cmid, name: a.name, url: a.url };
             let info = cache[row.cmid];
             if (!info || now - info.at > DESCRIPTION_DUE_TTL || !("hasDueDate" in info)) {
                 try {
                     const view = await parseHTML("assignView", await fetchPage(`${MOODLE_ORIGIN}/mod/assign/view.php?id=${encodeURIComponent(row.cmid)}`));
-                    // Moodle で期限が設定されている課題（期限が過ぎて締切に出ていないもの など）は、説明文を見ない
                     const hasDueDate = /期限|due/i.test(view.dates);
                     info = { at: now, hasDueDate, due: hasDueDate ? null : parseDueFromText(view.description, now) };
                 } catch {
@@ -332,7 +406,7 @@ async function fetchDescriptionDueAssignments(known, from) {
             });
         }
     };
-    // 科目ごとのページは数件ずつ並べて開く（rateLimit で開き始めの間隔は空ける）
+    // 科目ごとに数件ずつ並べて読む（rateLimit で呼び始めの間隔は空ける）
     const queue = [...current];
     await Promise.all(
         Array.from({ length: DESCRIPTION_SCAN_CONCURRENCY }, async () => {
@@ -377,11 +451,29 @@ function isExpectCompletion(e) {
  *
  * @param {{ force?: boolean, includeHidden?: boolean }} options
  */
+const TIMELINE_TTL = 10 * 60 * 1000;
+
+function timelineFrom(settings) {
+    return Math.floor((Date.now() - settings.timelineBackwardDays * DAY) / 1000);
+}
+
+/**
+ * 小テスト・課題などのページを開いたら、締切をすぐ取り直す。
+ * キャッシュは10分使うので、提出してすぐ科目のページやダッシュボードに戻ると、終わったものが締切に残って見えるため。
+ * 取り直している間に締切を求められたら、古いものではなく取り直した結果を返す（withCache）。
+ */
+export async function refreshTimelineAfterActivity() {
+    const settings = await getSettings();
+    if (!settings.timelineEnabled) return;
+    const from = timelineFrom(settings);
+    await refreshCache("timelineCache", TIMELINE_TTL, true, () => fetchActionEvents(from));
+}
+
 export async function getTimeline({ force = false, includeHidden = false } = {}) {
     const settings = await getSettings();
-    const from = Math.floor((Date.now() - settings.timelineBackwardDays * DAY) / 1000);
+    const from = timelineFrom(settings);
     // 古いキャッシュがあればすぐ返し、取り直しは裏で行う（取り直したら画面が WMP.onCacheUpdated で描き直す）
-    const result = await withCache("timelineCache", 10 * 60 * 1000, force, () => fetchActionEvents(from, { forceScan: force }), { stale: true });
+    const result = await withCache("timelineCache", TIMELINE_TTL, force, () => fetchActionEvents(from, { forceScan: force }), { stale: true });
 
     const until = Date.now() + settings.timelineForwardDays * DAY;
     const shown = (e) =>

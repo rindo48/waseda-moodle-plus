@@ -5,7 +5,7 @@ import "./lib/defaults.js";
 import "./lib/i18n.js";
 import "./lib/i18n-en.js";
 import "./lib/syllabus-info.js";
-import { clearCaches, getCalendarMonth, getCourses, getSessionKey, getTimeline, setSessionKeyCache, touchSession } from "./bg/moodle.js";
+import { clearCaches, getCalendarMonth, getCourses, getSessionKey, getTimeline, refreshTimelineAfterActivity, setSessionKeyCache, touchSession } from "./bg/moodle.js";
 import { loginToMoodle, fetchSessionKeyFromPage, getLoginInfo } from "./bg/login.js";
 import { getLoginInfoSummary, migratePlainPassword, saveLoginInfo } from "./bg/credentials.js";
 import { collectSyllabusInformation, getCollectProgress } from "./bg/syllabus.js";
@@ -82,6 +82,10 @@ const handlers = {
     },
     getCollectProgress: () => getCollectProgress(),
     clearCaches: () => clearCaches(),
+    /** 小テスト・課題などのページを開いたとき: 締切を取り直す（待たずに返す） */
+    activityVisited: () => {
+        refreshTimelineAfterActivity().catch(() => {});
+    },
     updateBadge: (p) => updateBadge(p ?? {}),
     syncFeatures: () => syncFeatures(),
     prepareLaunch: ({ target }) => prepareLaunch(target),
